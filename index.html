@@ -1,0 +1,1835 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#B8E7FF">
+<meta name="description" content="세종 도심지역 공공수영장 강습 접수 일정 안내 (비공식)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="세종 물길">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/earlyaccess/hanna.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<title>세종 물길</title>
+<style>
+  :root {
+    --ground: #F4FAFF;
+    --card: #FFFFFF;
+    --fill: #EDF5FC;
+    --text: #152534;
+    --quiet: #566C80;
+    --faint: #8FA3B5;
+    --water: #0A8CE6;
+    --water-soft: #E3F3FF;
+    --water-deep: #066AB0;
+    --coral: #E04A3F;
+    --coral-soft: #FDECEB;
+    --mint: #0D8A62;
+    --mint-soft: #E4F6EF;
+    --amber: #B76E00;
+    --amber-soft: #FEF3DF;
+    --shadow: 0 4px 18px rgba(10, 118, 194, 0.07);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    position: relative;
+    background: #FFFFFF;
+    color: #101E2C;
+    font-family: Pretendard, system-ui, -apple-system, sans-serif;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.015em;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    -webkit-tap-highlight-color: transparent;
+    padding-bottom: calc(96px + env(safe-area-inset-bottom));
+    min-height: 100vh;
+  }
+  body::before {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 290px;
+    z-index: -1;
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 160' preserveAspectRatio='none'%3E%3Cpath fill='%23FFFFFF' fill-opacity='0.6' d='M0,64 C240,128 480,16 720,72 C960,128 1200,24 1440,68 L1440,160 L0,160 Z'/%3E%3Cpath fill='%23FFFFFF' d='M0,104 C320,152 640,56 960,104 C1180,136 1320,88 1440,98 L1440,160 L0,160 Z'/%3E%3C/svg%3E") bottom / 100% 72px no-repeat,
+      linear-gradient(180deg, #B8E7FF 0%, #D9F2FF 55%, #FFFFFF 100%);
+    pointer-events: none;
+  }
+  a { color: inherit; text-decoration: none; }
+  button {
+    font: inherit;
+    color: inherit;
+    border: 0;
+    background: none;
+    padding: 0;
+    cursor: pointer;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  button:active, a.tap:active {
+    transform: scale(0.975);
+    transition: transform 120ms ease-out;
+  }
+  .glyph {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    display: inline-block;
+    vertical-align: middle;
+  }
+  .glyph.sm { width: 15px; height: 15px; }
+
+  .wrap {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 18px 16px 24px;
+  }
+
+  /* Header */
+  .top-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+  .brand img {
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+  }
+  .brand h1 {
+    font-family: Hanna, Pretendard, system-ui, sans-serif;
+    font-size: 26px;
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    word-spacing: -0.18em;
+    margin: 0;
+    line-height: 1.1;
+    color: #0F1E2E;
+  }
+  .brand .sub {
+    font-size: 12px;
+    color: var(--quiet);
+    margin-top: 2px;
+  }
+  .refresh-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: rgba(255, 255, 255, 0.86);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(10, 140, 230, 0.14);
+    color: var(--water-deep);
+    padding: 0 13px;
+    height: 36px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 700;
+    box-shadow: 0 4px 14px rgba(10, 118, 194, 0.08);
+    flex-shrink: 0;
+  }
+
+  /* Swipeable hero carousel */
+  .hero-carousel-wrap {
+    min-width: 0;
+    margin-bottom: 14px;
+  }
+  .hero-track {
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    margin: 0 -16px;
+    padding: 0 16px;
+  }
+  .hero-track::-webkit-scrollbar { display: none; }
+  @keyframes livePulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.45); opacity: 0.45; }
+  }
+  @keyframes waterDrift {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+  }
+  @keyframes cardReveal {
+    from { opacity: 0; transform: translateY(-6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .live-dot {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #FFFFFF;
+    margin-right: 6px;
+    vertical-align: middle;
+    animation: livePulse 2s ease-in-out infinite;
+    box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.25);
+  }
+  .hero-slide {
+    position: relative;
+    overflow: hidden;
+    flex: 0 0 100%;
+    scroll-snap-align: center;
+    background: linear-gradient(125deg, #0D7AC4 0%, #159AD6 45%, #1EB8B5 100%);
+    background-size: 160% 160%;
+    animation: waterDrift 9s ease-in-out infinite;
+    color: #FFFFFF;
+    border-radius: 26px;
+    padding: 21px 22px 20px;
+    text-align: left;
+    display: block;
+    width: 100%;
+    box-shadow: 0 8px 24px rgba(13, 122, 196, 0.22);
+    transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .hero-slide::before {
+    content: "";
+    position: absolute;
+    right: -40px;
+    top: -46px;
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.10);
+    pointer-events: none;
+  }
+  .hero-slide::after {
+    content: "";
+    position: absolute;
+    right: 26px;
+    bottom: -62px;
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.07);
+    pointer-events: none;
+  }
+  .hero-slide.calm {
+    background: linear-gradient(135deg, #3E3A8A 0%, #5258B8 60%, #4484C4 100%);
+    color: #FFFFFF;
+    box-shadow: 0 8px 22px rgba(56, 52, 128, 0.18);
+  }
+  .hero-slide.warn {
+    background: linear-gradient(135deg, #B8650A 0%, #D4811C 62%, #E29B34 100%);
+    color: #FFFFFF;
+    box-shadow: 0 8px 22px rgba(168, 92, 10, 0.17);
+  }
+  .hero-k {
+    font-size: 12.5px;
+    font-weight: 700;
+    opacity: 0.9;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    position: relative;
+    z-index: 1;
+  }
+  .hero-title {
+    font-family: Hanna, Pretendard, system-ui, sans-serif;
+    font-size: clamp(16px, 4.6vw, 22px);
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    margin: 5px 0 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    position: relative;
+    z-index: 1;
+  }
+  .hero-desc {
+    font-size: 13px;
+    opacity: 0.92;
+    margin-top: 9px;
+    line-height: 1.48;
+    position: relative;
+    z-index: 1;
+  }
+  .hero-tag {
+    flex-shrink: 0;
+    white-space: nowrap;
+    position: relative;
+    z-index: 1;
+    background: rgba(255, 255, 255, 0.24);
+    border: 1px solid rgba(255, 255, 255, 0.36);
+    color: #FFFFFF;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 5px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .hero-slide.warn .hero-tag { color: #FFFFFF; }
+  .hero-dots {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+    margin-top: 10px;
+  }
+  .hero-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background: #C4D6E5;
+    transition: width 160ms ease-out, background-color 160ms ease-out;
+  }
+  .hero-dot.active { width: 18px; background: var(--water); }
+  .hero-foot-meta {
+    text-align: center;
+    font-size: 11px;
+    color: var(--faint);
+    margin-top: 6px;
+  }
+
+  /* Filter chips */
+  .chips {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip {
+    min-height: 38px;
+    padding: 0 15px;
+    border-radius: 999px;
+    background: #FFFFFF;
+    border: 1px solid rgba(15, 45, 78, 0.08);
+    color: #4D6276;
+    font-size: 13.5px;
+    font-weight: 600;
+    white-space: nowrap;
+    box-shadow: 0 2px 8px rgba(15, 45, 78, 0.04);
+  }
+  .chip.active {
+    background: linear-gradient(135deg, #0F84D6 0%, #1AA6E0 100%);
+    border-color: transparent;
+    color: #FFFFFF;
+    box-shadow: 0 4px 12px rgba(15, 132, 214, 0.26);
+  }
+
+  /* Expandable pool list */
+  .section-hint {
+    font-size: 13px;
+    color: var(--quiet);
+    margin: 2px 4px 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .pool-list {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+  }
+  .hero-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    position: relative;
+    z-index: 1;
+  }
+  .hero-top > div { min-width: 0; flex: 1; }
+  .pool-card {
+    background: #FFFFFF;
+    border-radius: 22px;
+    border: 1px solid #E8F0F7;
+    box-shadow: 0 4px 16px rgba(15, 72, 118, 0.05);
+    overflow: hidden;
+    transition: border-color 160ms ease-out, box-shadow 160ms ease-out;
+  }
+  .pool-card.open {
+    background: #FFFFFF;
+    border-color: rgba(15, 132, 214, 0.30);
+    box-shadow: 0 8px 24px rgba(15, 72, 118, 0.09);
+  }
+  .pool-head {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 16px 18px;
+    text-align: left;
+    min-height: 74px;
+  }
+  .pool-left { min-width: 0; flex: 1; }
+  .pool-name-row { display: flex; align-items: center; gap: 6px; }
+  .pool-name {
+    font-size: 16.5px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .star-mark { color: var(--amber); display: none; }
+  .pool-card.is-fav .star-mark { display: inline-flex; }
+  .pool-sub {
+    font-size: 13px;
+    color: var(--quiet);
+    margin-top: 3px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .pool-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  .pill {
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 6px 10px;
+    border-radius: 12px;
+    white-space: nowrap;
+    text-align: center;
+    line-height: 1.25;
+  }
+  .pill.urgent { background: var(--coral-soft); color: var(--coral); }
+  .pill.warn { background: var(--amber-soft); color: var(--amber); }
+  .pill.calm { background: var(--water-soft); color: var(--water-deep); }
+  .pill.done { background: var(--mint-soft); color: var(--mint); }
+  .chev { color: var(--faint); transition: transform 180ms ease-out; }
+  .pool-card.open .chev { transform: rotate(180deg); color: var(--water); }
+
+  .pool-body { display: none; padding: 0 18px 18px; }
+  .pool-card.open .pool-body { display: block; animation: cardReveal 200ms cubic-bezier(0.22, 1, 0.36, 1); }
+  .divider { height: 1px; background: var(--fill); margin-bottom: 14px; }
+  .steps { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+  .step-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 10px;
+    font-size: 14px;
+  }
+  .step-row .l { display: flex; align-items: center; gap: 7px; font-weight: 600; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--mint); flex-shrink: 0; }
+  .dot.expected { background: transparent; border: 1.5px solid var(--amber); }
+  .dot.done { background: var(--faint); }
+  .step-row.done .l, .step-row.done .r { color: var(--faint); text-decoration: line-through; }
+  .step-row .r { color: var(--quiet); font-size: 13px; text-align: right; }
+  .memo {
+    background: var(--fill);
+    border-radius: 14px;
+    padding: 11px 13px;
+    font-size: 12.5px;
+    color: var(--quiet);
+    line-height: 1.5;
+    margin-bottom: 14px;
+  }
+  .track-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .track-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+  .track-btn {
+    min-height: 36px;
+    padding: 0 12px;
+    border-radius: 999px;
+    background: var(--fill);
+    color: var(--quiet);
+    font-size: 13px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .track-btn.on { background: var(--water); color: #FFFFFF; }
+  .fav-inline {
+    min-height: 36px;
+    padding: 0 10px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--faint);
+    background: var(--fill);
+  }
+  .fav-inline.on { color: var(--amber); background: var(--amber-soft); }
+
+  .actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .btn {
+    min-height: 44px;
+    border-radius: 14px;
+    font-size: 14px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    background: var(--fill);
+    color: var(--text);
+  }
+  .btn.primary { background: var(--water); color: #FFFFFF; }
+  .meta-foot {
+    margin-top: 10px;
+    font-size: 12px;
+    color: var(--faint);
+    display: flex;
+    justify-content: space-between;
+  }
+  .empty {
+    background: var(--card);
+    border-radius: 22px;
+    padding: 36px 18px;
+    text-align: center;
+    color: var(--quiet);
+    font-size: 14px;
+    box-shadow: var(--shadow);
+  }
+
+  /* Settings */
+  .card {
+    background: #FFFFFF;
+    border-radius: 22px;
+    border: 1px solid #E8F0F7;
+    padding: 16px 18px;
+    box-shadow: 0 4px 16px rgba(15, 72, 118, 0.05);
+    margin-bottom: 12px;
+  }
+  .card h2 { font-size: 15px; font-weight: 700; margin: 0 0 8px; }
+  .set-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 50px;
+  }
+  .set-row .t { font-size: 15px; font-weight: 600; }
+  .set-row .s { font-size: 12px; color: var(--quiet); margin-top: 2px; }
+  .switch {
+    position: relative;
+    width: 48px;
+    height: 28px;
+    border-radius: 999px;
+    background: var(--fill);
+    flex-shrink: 0;
+    transition: background-color 150ms ease-out;
+  }
+  .switch::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #FFFFFF;
+    transition: transform 150ms ease-out;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.16);
+  }
+  .switch.on { background: var(--water); }
+  .switch.on::after { transform: translateX(20px); }
+  .prompt-cta {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    width: 100%;
+    min-height: 48px;
+    border-radius: 16px;
+    background: var(--water);
+    color: #FFFFFF;
+    font-size: 15px;
+    font-weight: 700;
+    margin-top: 8px;
+  }
+
+  /* Calendar tab */
+  .cal-card {
+    background: #FFFFFF;
+    border-radius: 22px;
+    border: 1px solid #E8F0F7;
+    padding: 16px 8px 12px;
+    box-shadow: 0 4px 16px rgba(15, 72, 118, 0.05);
+    margin-bottom: 12px;
+  }
+  .cal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 8px 12px;
+  }
+  .cal-title {
+    font-family: Hanna, Pretendard, system-ui, sans-serif;
+    font-size: 21px;
+    font-weight: 400;
+    letter-spacing: -0.01em;
+    color: var(--text);
+  }
+  .cal-legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+    font-size: 11px;
+    color: var(--quiet);
+    font-weight: 700;
+    padding: 0 8px 10px;
+  }
+  .cal-legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .ldot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+  .ldot.p-boram { background: #E04A5E; }
+  .ldot.p-bangok { background: #734FE0; }
+  .ldot.p-cheongsa { background: #D98200; }
+  .ldot.p-hansol { background: #0A8CE6; }
+  .ldot.p-areum { background: #10966B; }
+  .ldot.p-garak { background: #D6409F; }
+
+  .cal-week {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    text-align: center;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--quiet);
+    margin-bottom: 4px;
+  }
+  .cal-week div:first-child { color: var(--coral); }
+  .cal-week div:last-child { color: var(--water-deep); }
+
+  .cal-weeks {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .cal-row {
+    position: relative;
+    border-top: 1px solid #EEF4FA;
+    padding-bottom: 4px;
+  }
+  .cal-row-days {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+  .cal-day-num {
+    min-height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--text);
+    border-radius: 9px;
+    margin: 2px 2px 1px;
+  }
+  .cal-day-num.empty {
+    pointer-events: none;
+    visibility: hidden;
+    background: transparent !important;
+    box-shadow: none !important;
+    border: 0 !important;
+  }
+  .cal-day-num.sun { color: var(--coral); }
+  .cal-day-num.sat { color: var(--water-deep); }
+  .cal-day-num.today { background: var(--water-soft); color: var(--water-deep); font-weight: 800; }
+  .cal-day-num.selected { background: var(--water); color: #FFFFFF !important; font-weight: 800; }
+
+  .cal-bars {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    grid-auto-rows: 17px;
+    row-gap: 3px;
+    padding: 0 0 2px;
+    min-height: 20px;
+  }
+  .cbar {
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 17px;
+    padding: 0 5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    letter-spacing: -0.02em;
+    border-radius: 0;
+    margin: 0;
+    text-align: left;
+  }
+  .cbar.start, .cbar.end { border-radius: 0; margin: 0; }
+
+  .cbar.p-boram { background: #FDECEE; color: #B8273A; box-shadow: inset 2px 0 0 #E04A5E; }
+  .cbar.p-bangok { background: #F1ECFE; color: #5431BC; box-shadow: inset 2px 0 0 #734FE0; }
+  .cbar.p-cheongsa { background: #FFF2DA; color: #9C5800; box-shadow: inset 2px 0 0 #D98200; }
+  .cbar.p-hansol { background: #E2F2FF; color: #0562A3; box-shadow: inset 2px 0 0 #0A8CE6; }
+  .cbar.p-areum { background: #E2F5ED; color: #0B7351; box-shadow: inset 2px 0 0 #10966B; }
+  .cbar.p-garak { background: #FCE7F3; color: #A31F62; box-shadow: inset 2px 0 0 #D6409F; }
+  .cbar.cont { box-shadow: none; }
+
+  .day-detail-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 10px;
+  }
+  .day-detail-head h2 { margin: 0; font-size: 16px; font-weight: 800; }
+  .day-detail-head span { font-size: 12px; color: var(--quiet); }
+  .ev-list { display: flex; flex-direction: column; gap: 8px; }
+  .ev-item {
+    background: var(--fill);
+    border-radius: 14px;
+    padding: 11px 13px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .ev-left { min-width: 0; }
+  .ev-pool { font-size: 14.5px; font-weight: 700; color: var(--text); }
+  .ev-stage {
+    font-size: 12.5px;
+    color: var(--quiet);
+    margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .ev-badge {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 8px;
+    border-radius: 999px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .ev-badge.apply { background: var(--coral-soft); color: var(--coral); }
+  .ev-badge.announce { background: var(--amber-soft); color: var(--amber); }
+  .ev-badge.pay { background: var(--water-soft); color: var(--water-deep); }
+  .ev-empty {
+    font-size: 13px;
+    color: var(--quiet);
+    text-align: center;
+    padding: 14px 8px;
+    background: var(--fill);
+    border-radius: 14px;
+  }
+
+  /* In-app Notice Modal */
+  .modal-back {
+    position: fixed;
+    inset: 0;
+    background: #F4FAFF;
+    z-index: 60;
+    display: flex;
+    flex-direction: column;
+  }
+  .modal-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: calc(10px + env(safe-area-inset-top)) 14px 10px;
+    background: #FFFFFF;
+    box-shadow: 0 2px 12px rgba(10, 82, 136, 0.08);
+    flex-shrink: 0;
+  }
+  .modal-title-wrap { min-width: 0; }
+  .modal-title { font-size: 15px; font-weight: 800; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .modal-sub { font-size: 11px; color: var(--quiet); margin-top: 1px; }
+  .modal-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  .mbtn {
+    height: 36px;
+    padding: 0 12px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--fill);
+    color: var(--text);
+  }
+  .mbtn.close { background: var(--water); color: #FFFFFF; }
+  .modal-body {
+    flex: 1;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 12px 10px calc(24px + env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    align-items: center;
+  }
+  .modal-body img {
+    width: 100%;
+    max-width: 720px;
+    height: auto;
+    border-radius: 10px;
+    background: #FFFFFF;
+    box-shadow: var(--shadow);
+  }
+  .modal-note {
+    width: 100%;
+    max-width: 720px;
+    background: #FFF7E8;
+    color: #7A4B00;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.45;
+    padding: 10px 12px;
+    border-radius: 12px;
+  }
+
+  /* Swipeable tab viewport */
+  .tab-viewport {
+    overflow: hidden;
+    transition: height 260ms cubic-bezier(0.22, 0.9, 0.36, 1);
+  }
+  .tab-track {
+    display: flex;
+    align-items: flex-start;
+    transition: transform 320ms cubic-bezier(0.22, 0.9, 0.36, 1);
+    will-change: transform;
+  }
+  .tab-panel {
+    flex: 0 0 100%;
+    min-width: 0;
+    width: 100%;
+    overflow: hidden;
+  }
+
+  /* Bottom bar */
+  .tab-bar {
+    position: fixed;
+    left: 14px;
+    right: 14px;
+    bottom: calc(10px + env(safe-area-inset-bottom));
+    background: rgba(255, 255, 255, 0.90);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(15, 45, 78, 0.07);
+    border-radius: 26px;
+    padding: 6px;
+    display: flex;
+    justify-content: center;
+    gap: 4px;
+    box-shadow: 0 10px 30px rgba(15, 45, 78, 0.10);
+    z-index: 20;
+    max-width: 500px;
+    margin: 0 auto;
+  }
+  .tab-btn {
+    flex: 1;
+    max-width: 190px;
+    min-height: 44px;
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    font-size: 14px;
+    font-weight: 700;
+    color: #607588;
+    transition: background-color 150ms ease-out, color 150ms ease-out;
+  }
+  .tab-btn.active {
+    background: linear-gradient(135deg, #0F84D6 0%, #1BA7DB 100%);
+    color: #FFFFFF;
+    box-shadow: 0 4px 12px rgba(15, 132, 214, 0.24);
+  }
+  .hidden { display: none !important; }
+
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="top-head">
+    <div class="brand">
+      <img src="icons/icon-192.png" alt="세종 물길" style="border-radius:10px;box-shadow:0 2px 8px rgba(10,132,214,0.2);">
+      <div>
+        <h1>세종 물길</h1>
+        <div class="sub">세종 도심지역 · 2027년 1월 강습 접수</div>
+      </div>
+    </div>
+    <span class="refresh-pill" style="cursor:default;font-size:11.5px;padding:0 11px;white-space:nowrap;flex-shrink:0;">
+      12/23 10:15 기준
+    </span>
+  </header>
+
+  <div class="tab-viewport" id="tab-viewport">
+  <div class="tab-track" id="tab-track">
+  <!-- TAB 1: 수영장 -->
+  <section class="tab-panel" id="tab-pools">
+    <section class="hero-carousel-wrap" aria-label="접수 일정 슬라이드">
+      <div class="hero-track" id="hero-track">
+        <button class="hero-slide" data-hero-jump="boram">
+          <div class="hero-top">
+            <div>
+              <div class="hero-k"><span class="live-dot"></span>오늘(12/23) 신규 접수 마감</div>
+              <div class="hero-title">보람동 복컴 수영장 · 18:00</div>
+            </div>
+            <span class="hero-tag">1 / 3</span>
+          </div>
+          <div class="hero-desc">
+            온라인 통합예약 접수 중<br>
+            눌러서 상세 일정·신청 링크 보기
+          </div>
+        </button>
+
+        <button class="hero-slide calm" data-hero-jump="disabled-sports">
+          <div class="hero-top">
+            <div>
+              <div class="hero-k"><span class="live-dot"></span>오늘(12/23) 추첨 접수 마감</div>
+              <div class="hero-title">장애인형체육센터 · 23:59</div>
+            </div>
+            <span class="hero-tag">2 / 3</span>
+          </div>
+          <div class="hero-desc">
+            온라인 추첨 접수 중 · 내일 13:40 발표<br>
+            눌러서 상세 일정·신청 링크 보기
+          </div>
+        </button>
+
+        <button class="hero-slide warn" data-hero-jump="cheongsa">
+          <div class="hero-top">
+            <div>
+              <div class="hero-k">내일(12/24) 2차 접수 안내 예정</div>
+              <div class="hero-title">정부세종청사 · 10:00</div>
+            </div>
+            <span class="hero-tag">3 / 3</span>
+          </div>
+          <div class="hero-desc">
+            1차 탈락자 대상 잔여 140석 2차 모집 예정<br>
+            눌러서 상세 일정 보기
+          </div>
+        </button>
+      </div>
+      <div class="hero-dots" id="hero-dots" aria-hidden="true">
+        <span class="hero-dot active"></span>
+        <span class="hero-dot"></span>
+        <span class="hero-dot"></span>
+      </div>
+      <div class="hero-foot-meta">옆으로 넘겨 강습 접수 일정 보기 · 12/23 10:15 기준</div>
+    </section>
+
+    <div class="chips" role="tablist" aria-label="필터">
+      <button class="chip active" data-filter="all">전체 6</button>
+      <button class="chip" data-filter="urgent">오늘 접수 2</button>
+      <button class="chip" data-filter="fav">즐겨찾기</button>
+    </div>
+
+    <div class="section-hint">
+      <span>수영장을 눌러 자세한 일정을 펼쳐 보세요</span>
+      <span id="list-count">6곳</span>
+    </div>
+
+    <section class="pool-list" id="pool-list">
+
+      <!-- 1. 보람동 복컴 수영장 -->
+      <article class="pool-card" id="card-boram" data-id="boram" data-urgent="1">
+        <button class="pool-head" data-toggle="boram" aria-expanded="false">
+          <div class="pool-left">
+            <div class="pool-name-row">
+              <i class="ldot p-boram"></i><span class="pool-name">보람동 복컴 수영장</span>
+              <span class="star-mark"><svg class="glyph sm" aria-hidden="true"><use href="#glyph-star"></use></svg></span>
+            </div>
+            <div class="pool-sub">오늘 18:00 마감</div>
+          </div>
+          <div class="pool-right">
+            <span class="pill urgent" data-pill="boram">접수 마감<br>12/23 18:00</span>
+            <svg class="glyph sm chev" aria-hidden="true"><use href="#glyph-chevron-down"></use></svg>
+          </div>
+        </button>
+        <div class="pool-body">
+          <div class="divider"></div>
+          <div class="steps">
+            <div class="step-row"><span class="l"><span class="dot"></span>신규 접수</span><span class="r">12/21 10:00 ~ 12/23 18:00</span></div>
+            <div class="step-row"><span class="l"><span class="dot"></span>추첨·발표</span><span class="r">12/24 14:00</span></div>
+            <div class="step-row"><span class="l"><span class="dot"></span>당첨자 결제</span><span class="r">12/24 14:00 ~ 12/28 18:00</span></div>
+          </div>
+          <div class="memo">소득공제용·일반용 나눠서 결제</div>
+          <div class="track-row" style="justify-content:flex-end;">
+            <button class="fav-inline" data-fav="boram"><svg class="glyph sm" aria-hidden="true"><use href="#glyph-star"></use></svg><span>즐겨찾기</span></button>
+          </div>
+          <div class="actions">
+            <a class="btn primary tap" href="https://onestop.sjfmc.or.kr"><svg class="glyph sm" aria-hidden="true"><use href="#glyph-link"></use></svg>신청하기</a>
+            <a class="btn tap" href="https://www.sjfmc.or.kr/boram/sub05_01/cop/bbs/BBSMSTR_000000000013/selectBoardArticle.do?nttId=13366"><svg class="glyph sm" aria-hidden="true"><use href="#glyph-info"></use></svg>공지 (원문)</a>
+            <a class="btn tap" style="grid-column:1 / -1;font-size:13px;" href="tel:044-850-1284"><svg class="glyph sm" aria-hidden="true"><use href="#glyph-link"></use></svg>전화 044-850-1284</a>
+          </div>
+          <div class="meta-foot"><span>게시 12/21</span><a href="tel:044-850-1284">044-850-1284</a></div>
+        </div>
+      </article>
+
+      <!-- 2. 세종장애인형국민체육센터 -->
+      <article class="pool-card" id="card-disabled-sports" data-id="disabled-sports" data-urgent="1">
+        <button class="pool-head" data-toggle="disabled-sports" aria-expanded="false">
+          <div class="pool-left">
+            <div class="pool-name-row">
+              <i class="ldot p-bangok"></i><span class="pool-name">장애인형국민체육센터</span>
+              <span class="star-mark"><svg class="glyph sm" aria-hidden="true"><use href="#glyph-star"></use></svg></span>
+            </div>
+            <div class="pool-sub">반곡동 · 오늘 23:59 마감</div>
+          </div>
+          <div class="pool-right">
+            <span class="pill urgent" data-pill="disabled-sports">접수 마감<br>12/23 23:59</span>
+            <svg class="glyph sm chev" aria-hidden="true"><use href="#glyph-chevron-down"></use></svg>
+          </div>
+        </button>
+        <div class="pool-body">
+          <div class="divider"></div>
+          <div class="steps">
+            <div class="step-row"><span class="l"><span class="dot"></span>온라인 추첨 접수</span><span class="r">12/21 14:00 ~ 12/23 23:59</span></div>
+            <div class="step-row"><span class="l"><span class="dot"></span>추첨 발표</span><span class="r">12/24 13:40</span></div>
+            <div class="step-row"><span class="l"><span class="dot"></span>당첨자 결제</span><span class="r">12/24 14:00 ~ 12/28 12:00</span></div>
+          </div>
+          <div class="memo">매달 14시 공지 게시</div>
+          <div class="track-row" style="justify-content:flex-end;">
+            <button class="fav-inline" data-fav="disabled-sports"><svg class="glyph sm" aria-hidden="true"><use href="#glyph-star"></use></svg><span>즐겨찾기</span></button>
+          </div>
+          <div class="actions">
+            <a class="btn primary tap" href="https://www2.sejong.go.kr/sports/lecture/list.do"><svg class="glyph sm" aria-hidden="true"><use href="#glyph-link"></use></svg>신청하기</a>
+            <a class="btn tap" href="https://www2.sejong.go.kr/sports/notice/list.do"><svg class="glyph sm" aria-hidden="true"><use href="#glyph-info"></use></svg>공지 (본문)</a>
+            <a class="btn tap" style="grid-column:1 / -1;font-size:13px;" href="tel:044-251-5100"><svg class="glyph sm" aria-hidden="true"><use href="#glyph-link"></use></svg>전화 044-251-5100</a>
+          </div>
+          <div class="meta-foot"><span>게시 12/21</span><a href="tel:044-251-5100">044-251-5100</a></div>
+        </div>
+      </article>
+
+      <!-- 3. 정부세종청사체육관 -->
+      <article class="pool-card" id="card-cheongsa" data-id="cheongsa" data-urgent="0">
+        <button class="pool-head" data-toggle="cheongsa" aria-expanded="false">
+          <div class="pool-left">
+            <div class="pool-name-row">
+              <i class="ldot p-cheongsa"></i><span class="pool-name">정부세종청사체육관</span>
+              <span class="star-mark"><svg class="glyph sm" aria-hidden="true"><use href="#glyph-star"></use></svg></span>
+            </div>
+            <div class="pool-sub">어진동 · 잔여 140석 2차 예정</div>
+          </div>
+          <div class="pool-right">
+            <span class="pill warn" data-pill="cheongsa">2차 접수 예정<br>12/24 10:00</span>
+            <svg class="glyph sm chev" aria-hidden="true"><use href="#glyph-chevron-down"></use></svg>
+          </div>
+        </button>
+        <div class="pool-body">
+          <div class="divider"></div>
+          <div class="steps">
+            <div class="step-row done"><span class="l"><span class="dot done"></span>1차 접수·발표</span><span class="r">12/18 ~ 12/21</span></div>
+            <div class="step-row"><span class="l"><span class="dot"></span>1차 당첨자 결제</span><span class="r">12/22 ~ 12/23 22:00</span></div>
+            <div class="step-row"><span class="l"><span class="dot expected"></span>2차 접수 안내</span><span class="r">12/24 10:00 예정</span></div>
+          </div>
+          <div class="memo">현장 결제 17:00 마감 · 2차 접수 12/24 10:00</div>
+          <div class="track-row" style="justify-content:flex-end;">
+            <button class="fav-inline" data-fav="cheongsa"><svg class="glyph sm" aria-hidden="true"><use href="#glyph-star"></use></svg><span>즐겨찾기</span></button>
+          </div>
+          <div class="actions">
+            <a class="btn primary tap" href="https://www.sjcs-sporex.co.kr/"><svg class="glyph sm" aria-hidden="true"><use href="#glyph-link"></use></svg>공식 사이트</a>
+            <a class="btn tap" href="https://www.sjcs-sporex.co.kr/m05/1/view.asp?idx=1&amp;BGNO=1000&amp;hno=322"><svg class="glyph sm" aria-hidden="true"><use href="#glyph-info"></use></svg>공지 (JPG)</a>
+            <a class="btn tap" style="grid-column:1 / -1;font-size:13px;" href="tel:044-865-4066"><svg class="glyph sm" aria-hidden="true"><use href="#glyph-link"></use></svg>전화 044-865-4066</a>
+          </div>
+          <div class="meta-foot"><span>게시 12/17</span><a href="tel:044-865-4066">044-865-4066</a></div>
+        </div>
+      </article>
+
+      <!-- 4. 한솔동 복컴 수영장 -->
+      <article class="pool-card" id="card-hansol" data-id="hansol" data-urgent="0">
+        <button class="pool-head" data-toggle="hansol" aria-expanded="false">
+          <div class="pool-left">
+            <div class="pool-name-row">
+              <i class="ldot p-hansol"></i><span class="pool-name">한솔동 복컴 수영장</span>
+              <span class="star-mark"><svg class="glyph sm" aria-hidden="true"><use href="#glyph-star"></use></svg></span>
+            </div>
+            <div class="pool-sub">접수 마감 · 결제 예정</div>
+          </div>
+          <div class="pool-right">
+            <span class="pill calm" data-pill="hansol">결제 예정<br>12/24~26</span>
+            <svg class="glyph sm chev" aria-hidden="true"><use href="#glyph-chevron-down"></use></svg>
+          </div>
+        </button>
+        <div class="pool-body">
+          <div class="divider"></div>
+          <div class="steps">
+            <div class="step-row done"><span class="l"><span class="dot done"></span>신규 접수</span><span class="r">12/21 ~ 12/22</span></div>
+            <div class="step-row done"><span class="l"><span class="dot done"></span>추첨 발표</span><span class="r">12/23 10:14 게시</span></div>
+            <div class="step-row"><span class="l"><span class="dot"></span>당첨자 결제</span><span class="r">12/24 ~ 12/26</span></div>
+          </div>
+          <div class="memo">12/25 휴관 · 온라인 결제 24~26 (현장 결제 불가)</div>
+          <div class="track-row" style="justify-content:flex-end;">
+            <button class="fav-inline" data-fav="hansol"><svg class="glyph sm" aria-hidden="true"><use href="#glyph-star"></use></svg><span>즐겨찾기</span></button>
+          </div>
+          <div class="actions">
+            <a class="btn primary tap" href="https://www.sj-sporex.co.kr/"><svg class="glyph sm" aria-hidden="true"><use href="#glyph-link"></use></svg>공식 사이트</a>
+            <a class="btn tap" href="https://www.sj-sporex.co.kr/m05/1/view.asp?BGNO=1000&amp;hno=607"><svg class="glyph sm" aria-hidden="true"><use href="#glyph-info"></use></svg>공지 (JPG)</a>
+            <a class="btn tap" style="grid-column:1 / -1;font-size:13px;" href="tel:044-865-9501"><svg class="glyph sm" aria-hidden="true"><use href="#glyph-link"></use></svg>전화 044-865-9501</a>
+          </div>
+          <div class="meta-foot"><span>게시 12/18</span><a href="tel:044-865-9501">044-865-9501</a></div>
+        </div>
+      </article>
+
+      <!-- 5. 아름동 복컴 수영장 -->
+      <article class="pool-card" id="card-areum" data-id="areum" data-urgent="0">
+        <button class="pool-head" data-toggle="areum" aria-expanded="false">
+          <div class="pool-left">
+            <div class="pool-name-row">
+              <i class="ldot p-areum"></i><span class="pool-name">아름동 복컴 수영장</span>
+              <span class="star-mark"><svg class="glyph sm" aria-hidden="true"><use href="#glyph-star"></use></svg></span>
+            </div>
+            <div class="pool-sub">접수 마감 · 결제 중</div>
+          </div>
+          <div class="pool-right">
+            <span class="pill calm" data-pill="areum">결제 진행 중<br>12/23~25</span>
+            <svg class="glyph sm chev" aria-hidden="true"><use href="#glyph-chevron-down"></use></svg>
+          </div>
+        </button>
+        <div class="pool-body">
+          <div class="divider"></div>
+          <div class="steps">
+            <div class="step-row done"><span class="l"><span class="dot done"></span>신규 접수</span><span class="r">12/19 ~ 12/22</span></div>
+            <div class="step-row done"><span class="l"><span class="dot done"></span>추첨</span><span class="r">12/23</span></div>
+            <div class="step-row"><span class="l"><span class="dot"></span>당첨자 결제</span><span class="r">12/23 ~ 12/25</span></div>
+          </div>
+          <div class="memo">당첨 문자 확인 후 결제 · 강습 시간은 JPG 하단 참고</div>
+          <div class="track-row" style="justify-content:flex-end;">
+            <button class="fav-inline" data-fav="areum"><svg class="glyph sm" aria-hidden="true"><use href="#glyph-star"></use></svg><span>즐겨찾기</span></button>
+          </div>
+          <div class="actions">
+            <a class="btn primary tap" href="https://www.sj-sporex.co.kr/"><svg class="glyph sm" aria-hidden="true"><use href="#glyph-link"></use></svg>공식 사이트</a>
+            <a class="btn tap" href="https://www.sj-sporex.co.kr/m05/1/view.asp?BGNO=1000&amp;hno=608"><svg class="glyph sm" aria-hidden="true"><use href="#glyph-info"></use></svg>공지 (JPG)</a>
+            <a class="btn tap" style="grid-column:1 / -1;font-size:13px;" href="tel:044-868-8707"><svg class="glyph sm" aria-hidden="true"><use href="#glyph-link"></use></svg>전화 044-868-8707</a>
+          </div>
+          <div class="meta-foot"><span>게시 12/18</span><a href="tel:044-868-8707">044-868-8707</a></div>
+        </div>
+      </article>
+
+      <!-- 6. 가락마을 7단지 수영장 -->
+      <article class="pool-card" id="card-garak" data-id="garak" data-urgent="0">
+        <button class="pool-head" data-toggle="garak" aria-expanded="false">
+          <div class="pool-left">
+            <div class="pool-name-row">
+              <i class="ldot p-garak"></i><span class="pool-name">가락마을 7단지 수영장</span>
+              <span class="star-mark"><svg class="glyph sm" aria-hidden="true"><use href="#glyph-star"></use></svg></span>
+            </div>
+            <div class="pool-sub">타단지 접수 · 매달 마지막 주</div>
+          </div>
+          <div class="pool-right">
+            <span class="pill warn" data-pill="garak">타단지 접수<br>12/28~31</span>
+            <svg class="glyph sm chev" aria-hidden="true"><use href="#glyph-chevron-down"></use></svg>
+          </div>
+        </button>
+        <div class="pool-body">
+          <div class="divider"></div>
+          <div class="steps">
+            <div class="step-row done"><span class="l"><span class="dot done"></span>재등록</span><span class="r">가장 먼저</span></div>
+            <div class="step-row done"><span class="l"><span class="dot done"></span>7단지 입주민 접수</span><span class="r">12/21 ~ 12/27</span></div>
+            <div class="step-row"><span class="l"><span class="dot"></span>타단지 접수</span><span class="r">12/28 ~ 12/31</span></div>
+          </div>
+          <div class="memo">입주민 먼저 · 타단지는 매달 마지막 주 접수</div>
+          <div class="track-row" style="justify-content:flex-end;">
+            <button class="fav-inline" data-fav="garak"><svg class="glyph sm" aria-hidden="true"><use href="#glyph-star"></use></svg><span>즐겨찾기</span></button>
+          </div>
+          <div class="actions">
+            <a class="btn tap" style="grid-column:1 / -1;font-size:13px;" href="tel:044-863-7336"><svg class="glyph sm" aria-hidden="true"><use href="#glyph-link"></use></svg>전화 044-863-7336</a>
+          </div>
+          <div class="meta-foot"><span>2025년 기준 · 전화 확인</span><a href="tel:044-863-7336">044-863-7336</a></div>
+        </div>
+      </article>
+
+    </section>
+    <div class="empty hidden" id="empty-state">아직 즐겨찾기한 수영장이 없어요.<br>수영장을 눌러 ☆ 즐겨찾기를 켜 보세요.</div>
+  </section>
+
+  <!-- TAB 2: 일정 (달력) -->
+  <section class="tab-panel" id="tab-calendar">
+    <section class="cal-card">
+      <div class="cal-head" style="padding-bottom:6px;">
+        <div class="cal-title">2026년 12월</div>
+        <span style="font-size:11px;color:var(--quiet);font-weight:600;">강습 접수기간</span>
+      </div>
+      <div class="cal-legend">
+        <span><i class="ldot p-boram"></i>보람</span>
+        <span><i class="ldot p-bangok"></i>장애인형체육센터</span>
+        <span><i class="ldot p-cheongsa"></i>청사</span>
+        <span><i class="ldot p-hansol"></i>한솔</span>
+        <span><i class="ldot p-areum"></i>아름</span>
+        <span><i class="ldot p-garak"></i>가락7단지</span>
+      </div>
+      <div class="cal-week">
+        <div>일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div>토</div>
+      </div>
+      <div class="cal-weeks" id="cal-grid"></div>
+    </section>
+
+    <section class="card" id="pool-schedule-card">
+      <div class="day-detail-head">
+        <h2>강습 접수 일정</h2>
+        <span>1월 모집</span>
+      </div>
+      <div class="ev-list">
+        <div class="ev-item">
+          <div class="ev-left">
+            <div class="ev-pool" style="display:flex;align-items:center;gap:6px;"><i class="ldot p-boram"></i>보람동 복컴 수영장</div>
+            <div class="ev-stage">12/21 10:00 ~ 12/23 18:00</div>
+          </div>
+          <span class="ev-badge apply" data-cal-badge="boram">오늘 마감</span>
+        </div>
+        <div class="ev-item">
+          <div class="ev-left">
+            <div class="ev-pool" style="display:flex;align-items:center;gap:6px;"><i class="ldot p-bangok"></i>세종장애인형국민체육센터</div>
+            <div class="ev-stage">12/21 14:00 ~ 12/23 23:59</div>
+          </div>
+          <span class="ev-badge apply" data-cal-badge="bangok">오늘 마감</span>
+        </div>
+        <div class="ev-item">
+          <div class="ev-left">
+            <div class="ev-pool" style="display:flex;align-items:center;gap:6px;"><i class="ldot p-cheongsa"></i>정부세종청사체육관</div>
+            <div class="ev-stage">2차 안내 12/24 10:00 예정</div>
+          </div>
+          <span class="ev-badge announce" data-cal-badge="cheongsa">내일 2차 예정</span>
+        </div>
+        <div class="ev-item">
+          <div class="ev-left">
+            <div class="ev-pool" style="display:flex;align-items:center;gap:6px;"><i class="ldot p-hansol"></i>한솔동 복컴 수영장</div>
+            <div class="ev-stage">12/21 ~ 12/22</div>
+          </div>
+          <span class="ev-badge pay" data-cal-badge="hansol">접수 마감</span>
+        </div>
+        <div class="ev-item">
+          <div class="ev-left">
+            <div class="ev-pool" style="display:flex;align-items:center;gap:6px;"><i class="ldot p-areum"></i>아름동 복컴 수영장</div>
+            <div class="ev-stage">12/19 ~ 12/22</div>
+          </div>
+                    <span class="ev-badge pay" data-cal-badge="areum">접수 마감</span>
+        </div>
+        <div class="ev-item">
+          <div class="ev-left">
+            <div class="ev-pool" style="display:flex;align-items:center;gap:6px;"><i class="ldot p-garak"></i>가락마을 7단지 수영장 · 입주민</div>
+            <div class="ev-stage">7단지 입주민 접수 12/21 ~ 12/27</div>
+          </div>
+          <span class="ev-badge apply">오늘 접수 중</span>
+        </div>
+        <div class="ev-item">
+          <div class="ev-left">
+            <div class="ev-pool" style="display:flex;align-items:center;gap:6px;"><i class="ldot p-garak"></i>가락마을 7단지 수영장 · 타단지</div>
+            <div class="ev-stage">타단지 접수 12/28 ~ 12/31 · 매달 마지막 주</div>
+          </div>
+          <span class="ev-badge announce" data-cal-badge="garak">접수 예정</span>
+        </div>
+      </div>
+    </section>
+  </section>
+
+  <!-- TAB 3: 설정 -->
+  <section class="tab-panel" id="tab-settings">
+    <section class="card">
+      <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:8px;">
+        <h2 style="margin:0;">알람</h2>
+        <span style="font-size:11.5px;color:var(--quiet);font-weight:600;">준비 중 · 웹앱 전환 시 지원</span>
+      </div>
+      <div class="set-row">
+        <div><div class="t">접수 마감 하루 전 저녁 19시</div></div>
+        <button class="switch" data-alert="alert_apply_prev" role="switch"></button>
+      </div>
+      <div class="divider" style="margin:8px 0;"></div>
+      <div class="set-row" style="min-height:46px;">
+        <div class="t" style="font-size:14.5px;display:flex;align-items:center;gap:7px;"><i class="ldot p-boram"></i>보람동 복컴 수영장</div>
+        <button class="switch" data-fav-switch="boram" role="switch"></button>
+      </div>
+      <div class="set-row" style="min-height:46px;">
+        <div class="t" style="font-size:14.5px;display:flex;align-items:center;gap:7px;"><i class="ldot p-bangok"></i>세종장애인형국민체육센터</div>
+        <button class="switch" data-fav-switch="disabled-sports" role="switch"></button>
+      </div>
+      <div class="set-row" style="min-height:46px;">
+        <div class="t" style="font-size:14.5px;display:flex;align-items:center;gap:7px;"><i class="ldot p-cheongsa"></i>정부세종청사체육관</div>
+        <button class="switch" data-fav-switch="cheongsa" role="switch"></button>
+      </div>
+      <div class="set-row" style="min-height:46px;">
+        <div class="t" style="font-size:14.5px;display:flex;align-items:center;gap:7px;"><i class="ldot p-hansol"></i>한솔동 복컴 수영장</div>
+        <button class="switch" data-fav-switch="hansol" role="switch"></button>
+      </div>
+      <div class="set-row" style="min-height:46px;">
+        <div class="t" style="font-size:14.5px;display:flex;align-items:center;gap:7px;"><i class="ldot p-areum"></i>아름동 복컴 수영장</div>
+        <button class="switch" data-fav-switch="areum" role="switch"></button>
+      </div>
+      <div class="set-row" style="min-height:46px;">
+        <div class="t" style="font-size:14.5px;display:flex;align-items:center;gap:7px;"><i class="ldot p-garak"></i>가락마을 7단지 수영장</div>
+        <button class="switch" data-fav-switch="garak" role="switch"></button>
+      </div>
+    </section>
+
+    <div style="margin:6px 0 12px;padding:12px 14px;border-radius:14px;background:var(--fill);text-align:center;font-size:12px;line-height:1.55;color:var(--quiet);">
+      <div style="font-weight:700;color:var(--text);">신청·결제 전에 꼭 공식 원문 공지를 확인해야 합니다</div>
+      <div style="margin-top:2px;">이 화면은 참고용입니다 · 매일 10:15 기준</div>
+    </div>
+  </section>
+  </div>
+  </div>
+</div>
+
+<div class="modal-back hidden" id="notice-modal" role="dialog" aria-modal="true" aria-label="공지 미리보기">
+  <div class="modal-top">
+    <div class="modal-title-wrap">
+      <div class="modal-title">보람동 복컴 수영장 1월 신규 모집공고</div>
+      <div class="modal-sub">2026-12-23 저장본 · 총 6쪽</div>
+    </div>
+    <div class="modal-actions">
+      <a class="mbtn tap" href="https://www.sjfmc.or.kr/boram/sub05_01/cop/bbs/BBSMSTR_000000000013/selectBoardArticle.do?nttId=13366">원문 확인</a>
+      <button class="mbtn close" id="close-notice-modal">닫기</button>
+    </div>
+  </div>
+  <div class="modal-body">
+    <div class="modal-note">기관에서 공지가 수정돼 다시 올라올 수 있어요. 신청·결제 전 오른쪽 위 <strong>원문 확인</strong>도 한 번 체크해 주세요.</div>
+    <img src="notices/boram_p1.jpg" alt="보람동 복컴 수영장 공고 1쪽">
+    <img src="notices/boram_p2.jpg" alt="보람동 복컴 수영장 공고 2쪽">
+    <img src="notices/boram_p3.jpg" alt="보람동 복컴 수영장 공고 3쪽">
+    <img src="notices/boram_p4.jpg" alt="보람동 복컴 수영장 공고 4쪽">
+    <img src="notices/boram_p5.jpg" alt="보람동 복컴 수영장 공고 5쪽">
+    <img src="notices/boram_p6.jpg" alt="보람동 복컴 수영장 공고 6쪽">
+  </div>
+</div>
+
+<nav class="tab-bar" aria-label="하단 메뉴">
+  <button class="tab-btn active" data-tab="pools"><svg class="glyph" aria-hidden="true"><use href="#glyph-list"></use></svg>수영장</button>
+  <button class="tab-btn" data-tab="calendar"><svg class="glyph" aria-hidden="true"><use href="#glyph-calendar"></use></svg>접수일정</button>
+  <button class="tab-btn" data-tab="settings"><svg class="glyph" aria-hidden="true"><use href="#glyph-bell"></use></svg>알람</button>
+</nav>
+
+<script>
+const ALERT_DEFAULTS = {
+  alert_apply_prev: true,
+  alert_apply_day: true,
+  alert_announce: true,
+  alert_pay_prev: true,
+  alert_start: false
+};
+const ORIG_PILLS = {
+  "boram": { html: "접수 마감<br>12/23 18:00", tone: "urgent" },
+  "disabled-sports": { html: "접수 마감<br>12/23 23:59", tone: "urgent" },
+  "cheongsa": { html: "2차 접수 예정<br>12/24 10:00", tone: "warn" },
+  "hansol": { html: "결제 예정<br>12/24~26", tone: "calm" },
+  "areum": { html: "결제 진행 중<br>12/23~25", tone: "calm" },
+  "garak": { html: "타단지 접수<br>12/28~31", tone: "warn" }
+};
+
+let currentFilter = sessionStorage.getItem("mg_filter") || "all";
+let currentTab = sessionStorage.getItem("mg_tab") || "pools";
+if (currentTab === "schedule") currentTab = "pools";
+let openId = sessionStorage.getItem("mg_open") || "";
+let selectedDay = Number(sessionStorage.getItem("mg_cal_day")) || 23;
+
+const DEC_EVENTS = {
+  18: [{ pool: "정부세종청사체육관", stage: "1차 접수 시작 (12/18~21)", type: "apply", label: "접수" }],
+  19: [
+    { pool: "정부세종청사체육관", stage: "1차 접수 (12/18~21)", type: "apply", label: "접수" },
+    { pool: "아름동 복컴 수영장", stage: "신규 접수 시작 (12/19~22)", type: "apply", label: "접수" }
+  ],
+  20: [
+    { pool: "정부세종청사체육관", stage: "1차 접수 (12/18~21)", type: "apply", label: "접수" },
+    { pool: "아름동 복컴 수영장", stage: "신규 접수 (12/19~22)", type: "apply", label: "접수" }
+  ],
+  21: [
+    { pool: "가락마을 7단지 수영장", stage: "7단지 입주민 접수 시작 (12/21~27)", type: "apply", label: "접수 시작" },
+    { pool: "정부세종청사체육관", stage: "1차 접수 마감 (12/18~21)", type: "apply", label: "1차 마감" },
+    { pool: "보람동 복컴 수영장", stage: "신규 접수 10:00 시작 (12/21~23 18:00)", type: "apply", label: "접수 시작" },
+    { pool: "세종장애인형국민체육센터", stage: "추첨 접수 14:00 시작 (12/21~23 23:59)", type: "apply", label: "접수 시작" },
+    { pool: "한솔동 복컴 수영장", stage: "신규 접수 시작 (12/21~22)", type: "apply", label: "접수 시작" },
+    { pool: "아름동 복컴 수영장", stage: "신규 접수 (12/19~22)", type: "apply", label: "접수" }
+  ],
+  22: [
+    { pool: "보람동 복컴 수영장", stage: "신규 접수 진행 (12/21~23 18:00)", type: "apply", label: "접수" },
+    { pool: "세종장애인형국민체육센터", stage: "추첨 접수 진행 (12/21~23 23:59)", type: "apply", label: "접수" },
+    { pool: "한솔동 복컴 수영장", stage: "신규 접수 마감 (12/21~22)", type: "apply", label: "접수 마감" },
+    { pool: "아름동 복컴 수영장", stage: "신규 접수 마감 (12/19~22)", type: "apply", label: "접수 마감" },
+    { pool: "정부세종청사체육관", stage: "1차 마감 (12/18~21) · 2차 12/24 10:00 예정", type: "announce", label: "2차 예정" }
+  ],
+  23: [
+    { pool: "가락마을 7단지 수영장", stage: "7단지 입주민 접수 진행 (12/21~27)", type: "apply", label: "접수" },
+    { pool: "보람동 복컴 수영장", stage: "신규 접수 마감 · 18:00까지 (12/21~23)", type: "apply", label: "접수 마감" },
+    { pool: "세종장애인형국민체육센터", stage: "추첨 접수 마감 · 23:59까지 (12/21~23)", type: "apply", label: "접수 마감" },
+    { pool: "정부세종청사체육관", stage: "1차 마감 (12/18~21) · 2차 12/24 10:00 예정", type: "announce", label: "2차 예정" },
+    { pool: "한솔동 복컴 수영장", stage: "추첨 발표 게시 (10:14)", type: "announce", label: "발표" },
+    { pool: "아름동 복컴 수영장", stage: "추첨 · 당첨자 결제 시작 (12/23~25)", type: "pay", label: "결제" }
+  ],
+  24: [
+    { pool: "정부세종청사체육관", stage: "1차 마감 · 2차 접수 안내 예정 10:00 (잔여 140석)", type: "announce", label: "2차 예정" },
+    { pool: "세종장애인형국민체육센터", stage: "추첨 발표 13:40 · 결제 시작 (12/24~28 12:00)", type: "announce", label: "발표·결제" },
+    { pool: "보람동 복컴 수영장", stage: "추첨 발표 14:00 · 결제 시작 (12/24~28 18:00)", type: "announce", label: "발표·결제" },
+    { pool: "한솔동 복컴 수영장", stage: "당첨자 결제 시작 (12/24~26)", type: "pay", label: "결제" },
+    { pool: "아름동 복컴 수영장", stage: "당첨자 결제 진행 (12/23~25)", type: "pay", label: "결제" }
+  ],
+  25: [
+    { pool: "보람동 복컴 수영장", stage: "당첨자 결제 진행 (12/24~28 18:00)", type: "pay", label: "결제" },
+    { pool: "세종장애인형국민체육센터", stage: "당첨자 결제 진행 (12/24~28 12:00)", type: "pay", label: "결제" },
+    { pool: "한솔동 복컴 수영장", stage: "성탄절 휴관 (온라인 결제만 가능, 12/24~26)", type: "pay", label: "결제" },
+    { pool: "아름동 복컴 수영장", stage: "당첨자 결제 마감 (12/23~25)", type: "pay", label: "결제 마감" }
+  ],
+  26: [
+    { pool: "한솔동 복컴 수영장", stage: "당첨자 결제 마감 (12/24~26)", type: "pay", label: "결제 마감" },
+    { pool: "보람동 복컴 수영장", stage: "당첨자 결제 진행 (12/24~28 18:00)", type: "pay", label: "결제" },
+    { pool: "세종장애인형국민체육센터", stage: "당첨자 결제 진행 (12/24~28 12:00)", type: "pay", label: "결제" }
+  ],
+  27: [
+    { pool: "가락마을 7단지 수영장", stage: "7단지 입주민 접수 마감 (12/21~27)", type: "apply", label: "접수 마감" },
+    { pool: "보람동 복컴 수영장", stage: "당첨자 결제 진행 (12/24~28 18:00)", type: "pay", label: "결제" },
+    { pool: "세종장애인형국민체육센터", stage: "당첨자 결제 진행 (12/24~28 12:00)", type: "pay", label: "결제" }
+  ],
+  28: [
+    { pool: "세종장애인형국민체육센터", stage: "당첨자 결제 마감 · 12:00까지 (12/24~28)", type: "pay", label: "결제 마감" },
+    { pool: "보람동 복컴 수영장", stage: "당첨자 결제 마감 · 18:00까지 (12/24~28)", type: "pay", label: "결제 마감" },
+    { pool: "가락마을 7단지 수영장", stage: "타단지 접수 시작 (12/28~31)", type: "apply", label: "접수 시작" }
+  ],
+  29: [
+    { pool: "가락마을 7단지 수영장", stage: "타단지 접수 진행 (12/28~31)", type: "apply", label: "접수" }
+  ],
+  30: [
+    { pool: "가락마을 7단지 수영장", stage: "타단지 접수 진행 (12/28~31)", type: "apply", label: "접수" }
+  ],
+  31: [
+    { pool: "가락마을 7단지 수영장", stage: "타단지 접수 마감 (12/28~31)", type: "apply", label: "접수 마감" }
+  ]
+};
+const WEEKDAYS = ["일","월","화","수","목","금","토"];
+
+const SHORT_NAME = {
+  "보람동 복컴 수영장": "보람",
+  "세종장애인형국민체육센터": "장애인형체육센터",
+  "정부세종청사체육관": "청사",
+  "한솔동 복컴 수영장": "한솔",
+  "아름동 복컴 수영장": "아름",
+  "가락마을 7단지 수영장": "가락7단지"
+};
+
+const POOL_COLOR = {
+  "보람동 복컴 수영장": "p-boram",
+  "세종장애인형국민체육센터": "p-bangok",
+  "정부세종청사체육관": "p-cheongsa",
+  "한솔동 복컴 수영장": "p-hansol",
+  "아름동 복컴 수영장": "p-areum",
+  "가락마을 7단지 수영장": "p-garak"
+};
+const SHORT_LABEL = {
+  "접수": "접",
+  "접수 마감": "마감",
+  "발표": "발표",
+  "2차 예정": "2차",
+  "발표·결제": "발표",
+  "결제": "결제",
+  "결제 마감": "결마"
+};
+
+const APPLY_SPANS = [
+  { start: 18, end: 21, label: "청사", cls: "p-cheongsa" },
+  { start: 19, end: 22, label: "아름", cls: "p-areum" },
+  { start: 21, end: 22, label: "한솔", cls: "p-hansol" },
+  { start: 21, end: 23, label: "보람", cls: "p-boram" },
+  { start: 21, end: 23, label: "장애인형체육센터", cls: "p-bangok" },
+  { start: 24, end: 24, label: "청사 2차", cls: "p-cheongsa" },
+  { start: 21, end: 27, label: "가락 입주민", cls: "p-garak" },
+  { start: 28, end: 31, label: "가락 타단지", cls: "p-garak" }
+];
+
+function getTodayKst() {
+  const now = new Date();
+  const y = now.getFullYear(), m = now.getMonth() + 1, d = now.getDate();
+  return { y, m, d, ymd: y * 10000 + m * 100 + d };
+}
+
+function renderCalendar() {
+  const grid = document.getElementById("cal-grid");
+  if (!grid) return;
+  const today = getTodayKst();
+  const isDec2026 = (today.y === 2026 && today.m === 12);
+  const firstDow = new Date(2026, 11, 1).getDay(); // Dec 1, 2026 = Tuesday (2)
+  const totalDays = 31;
+  const cells = [];
+  for (let i = 0; i < firstDow; i++) cells.push(null);
+  for (let d = 1; d <= totalDays; d++) cells.push(d);
+  while (cells.length % 7 !== 0) cells.push(null);
+
+  let html = "";
+  for (let w = 0; w < cells.length; w += 7) {
+    const week = cells.slice(w, w + 7);
+    const validDays = week.filter(Boolean);
+    const wStart = validDays[0];
+    const wEnd = validDays[validDays.length - 1];
+
+    let dayRow = "";
+    week.forEach((d, dow) => {
+      if (!d) {
+        dayRow += `<div class="cal-day-num empty"></div>`;
+        return;
+      }
+      const cls = ["cal-day-num"];
+      if (dow === 0) cls.push("sun");
+      if (dow === 6) cls.push("sat");
+      if (isDec2026 && d === today.d) cls.push("today");
+      dayRow += `<div class="${cls.join(" ")}">${d}</div>`;
+    });
+
+    // Build continuous spanning bars for this week
+    const weekSpans = APPLY_SPANS
+      .filter(s => s.end >= wStart && s.start <= wEnd)
+      .sort((a, b) => a.start - b.start || (b.end - b.start) - (a.end - a.start));
+
+    let barRow = "";
+    if (weekSpans.length) {
+      // Pack into horizontal lanes so bars never collide
+      const lanes = [];
+      weekSpans.forEach(s => {
+        const segStart = Math.max(s.start, wStart);
+        const segEnd = Math.min(s.end, wEnd);
+        const colStart = week.indexOf(segStart) + 1;
+        const colEnd = week.indexOf(segEnd) + 2;
+        let laneIdx = lanes.findIndex(endCol => endCol <= colStart);
+        if (laneIdx === -1) { laneIdx = lanes.length; lanes.push(colEnd); }
+        else lanes[laneIdx] = colEnd;
+        const bCls = ["cbar", s.cls];
+        if (s.start < wStart) bCls.push("cont");
+        if (s.start >= wStart && s.end <= wEnd) bCls.push("start");
+        if (s.end <= wEnd) bCls.push("end");
+        const text = (s.start >= wStart && s.start <= wEnd) ? s.label : "";
+        barRow += `<div class="${bCls.join(" ")}" style="grid-column:${colStart}/${colEnd};grid-row:${laneIdx + 1};">${text}</div>`;
+      });
+    }
+
+    html += `<div class="cal-row"><div class="cal-row-days">${dayRow}</div>${barRow ? `<div class="cal-bars">${barRow}</div>` : `<div style="height:8px;"></div>`}</div>`;
+  }
+  grid.innerHTML = html;
+  syncDynamicBadges();
+}
+
+function syncDynamicBadges() {
+  const { ymd } = getTodayKst();
+  const statusMap = [
+    { id: "boram", start: 20261221, end: 20261223, endLabel: "오늘 마감", ingLabel: "접수 중", doneLabel: "접수 마감" },
+    { id: "bangok", start: 20261221, end: 20261223, endLabel: "오늘 마감", ingLabel: "접수 중", doneLabel: "접수 마감" },
+    { id: "cheongsa", start: 20261224, end: 20261224, preLabel: ymd === 20261223 ? "내일 2차 예정" : "2차 예정", endLabel: "오늘 2차 안내", doneLabel: "2차 안내 확인" },
+    { id: "hansol", start: 20261221, end: 20261222, endLabel: "오늘 마감", ingLabel: "접수 중", doneLabel: "접수 마감" },
+    { id: "areum", start: 20261219, end: 20261222, endLabel: "오늘 마감", ingLabel: "접수 중", doneLabel: "접수 마감" },
+    { id: "garak", start: 20261228, end: 20261231, preLabel: "접수 예정", endLabel: "오늘 마감", ingLabel: "접수 중", doneLabel: "접수 마감" }
+  ];
+  statusMap.forEach(s => {
+    const el = document.querySelector(`[data-cal-badge="${s.id}"]`);
+    if (!el) return;
+    let text = s.doneLabel, cls = "pay";
+    if (ymd < s.start) { text = s.preLabel || "접수 예정"; cls = "announce"; }
+    else if (ymd === s.end) { text = s.endLabel; cls = "apply"; }
+    else if (ymd > s.start && ymd < s.end) { text = s.ingLabel; cls = "apply"; }
+    el.textContent = text;
+    el.className = "ev-badge " + cls;
+  });
+}
+
+function getBool(key, fb) {
+  const v = localStorage.getItem(key);
+  return v === null ? fb : (v === "1" || v === "true");
+}
+function isFav(id) { return getBool("fav_" + id, false); }
+function getTrack(id) { return localStorage.getItem("track_" + id) || ""; }
+
+function syncUI() {
+  const cards = document.querySelectorAll(".pool-card");
+  let visible = 0;
+
+  cards.forEach(card => {
+    const id = card.dataset.id;
+    const fav = isFav(id);
+    const track = getTrack(id);
+    const urgent = card.dataset.urgent === "1";
+
+    let show = true;
+    if (currentFilter === "urgent") show = urgent;
+    else if (currentFilter === "fav") show = fav;
+
+    card.classList.toggle("hidden", !show);
+    if (show) visible++;
+
+    card.classList.toggle("is-fav", fav);
+    card.classList.toggle("open", openId === id);
+    const head = card.querySelector("[data-toggle]");
+    if (head) head.setAttribute("aria-expanded", String(openId === id));
+
+    const favBtn = card.querySelector("[data-fav]");
+    if (favBtn) {
+      favBtn.classList.toggle("on", fav);
+      favBtn.querySelector("span").textContent = fav ? "즐겨찾기 중" : "즐겨찾기";
+    }
+
+    card.querySelectorAll("[data-track-id]").forEach(tb => {
+      tb.classList.toggle("on", tb.dataset.trackVal === track);
+    });
+
+    const pill = card.querySelector("[data-pill]");
+    if (pill && ORIG_PILLS[id]) {
+      if (track === "결제 완료") {
+        pill.className = "pill done";
+        pill.innerHTML = "결제 완료";
+      } else {
+        pill.className = "pill " + ORIG_PILLS[id].tone;
+        pill.innerHTML = ORIG_PILLS[id].html;
+      }
+    }
+  });
+
+  document.getElementById("list-count").textContent = visible + "곳";
+  document.getElementById("empty-state").classList.toggle("hidden", visible > 0);
+  syncFavSwitches();
+}
+
+function syncFavSwitches() {
+  document.querySelectorAll("[data-fav-switch]").forEach(sw => {
+    const on = isFav(sw.dataset.favSwitch);
+    sw.classList.toggle("on", on);
+    sw.setAttribute("aria-checked", String(on));
+  });
+}
+
+function syncSwitches() {
+  document.querySelectorAll("[data-alert]").forEach(sw => {
+    const k = sw.dataset.alert;
+    const on = getBool(k, ALERT_DEFAULTS[k]);
+    sw.classList.toggle("on", on);
+    sw.setAttribute("aria-checked", String(on));
+  });
+}
+
+document.querySelectorAll("[data-toggle]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    const id = btn.dataset.toggle;
+    openId = (openId === id) ? "" : id;
+    sessionStorage.setItem("mg_open", openId);
+    syncUI();
+  });
+});
+
+document.querySelectorAll("[data-fav]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    const id = btn.dataset.fav;
+    localStorage.setItem("fav_" + id, isFav(id) ? "0" : "1");
+    syncUI();
+  });
+});
+
+document.querySelectorAll("[data-track-id]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    const id = btn.dataset.trackId;
+    const val = btn.dataset.trackVal;
+    if (getTrack(id) === val) localStorage.removeItem("track_" + id);
+    else localStorage.setItem("track_" + id, val);
+    syncUI();
+  });
+});
+
+document.querySelectorAll(".tab-btn").forEach(b => b.addEventListener("click", () => switchTab(b.dataset.tab)));
+
+// Swipe between tabs: pages follow the finger (수영장 -> 접수일정 -> 알람)
+const TAB_ORDER = ["pools", "calendar", "settings"];
+const tabViewport = document.getElementById("tab-viewport");
+const tabTrack = document.getElementById("tab-track");
+const tabPanels = {
+  pools: document.getElementById("tab-pools"),
+  calendar: document.getElementById("tab-calendar"),
+  settings: document.getElementById("tab-settings")
+};
+let tabDrag = null;
+
+function tabIndex() { return Math.max(0, TAB_ORDER.indexOf(currentTab)); }
+function setTabHeight(h, animate) {
+  tabViewport.style.transition = animate ? "" : "none";
+  tabViewport.style.height = h + "px";
+}
+function syncTabHeight(animate) {
+  const el = tabPanels[currentTab];
+  if (el) setTabHeight(el.offsetHeight, animate);
+}
+function setTabX(px, animate) {
+  tabTrack.style.transition = animate ? "" : "none";
+  tabTrack.style.transform = "translateX(" + px + "px)";
+}
+function placeTrack(idx, animate) {
+  setTabX(-idx * tabViewport.clientWidth, animate);
+}
+
+function switchTab(tab) {
+  if (!tabPanels[tab]) return;
+  currentTab = tab;
+  sessionStorage.setItem("mg_tab", tab);
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+  if (tab === "calendar") renderCalendar();
+  placeTrack(tabIndex(), true);
+  syncTabHeight(true);
+  window.scrollTo({ top: 0, behavior: "instant" });
+}
+
+document.addEventListener("touchstart", (e) => {
+  if (e.touches.length !== 1) { tabDrag = null; return; }
+  if (e.target.closest(".hero-track, .chips, .modal-back, input, textarea, select")) { tabDrag = null; return; }
+  const t = e.touches[0];
+  tabDrag = { x: t.clientX, y: t.clientY, axis: null, dx: 0, idx: tabIndex() };
+}, { passive: true });
+
+document.addEventListener("touchmove", (e) => {
+  if (!tabDrag) return;
+  const t = e.touches[0];
+  const dx = t.clientX - tabDrag.x, dy = t.clientY - tabDrag.y;
+  if (!tabDrag.axis) {
+    if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy) * 1.3) tabDrag.axis = "x";
+    else if (Math.abs(dy) > 8) { tabDrag = null; return; }
+  }
+  if (tabDrag.axis !== "x") return;
+  e.preventDefault();
+  const w = tabViewport.clientWidth || 1;
+  const max = TAB_ORDER.length - 1;
+  let d = dx;
+  if ((tabDrag.idx === 0 && d > 0) || (tabDrag.idx === max && d < 0)) d *= 0.3;
+  tabDrag.dx = d;
+  setTabX(-tabDrag.idx * w + d, false);
+  const p = Math.min(1, Math.abs(d) / w);
+  const ni = d < 0 ? tabDrag.idx + 1 : tabDrag.idx - 1;
+  const h0 = tabPanels[TAB_ORDER[tabDrag.idx]].offsetHeight;
+  const h1 = (ni >= 0 && ni <= max) ? tabPanels[TAB_ORDER[ni]].offsetHeight : h0;
+  setTabHeight(h0 + (h1 - h0) * p, false);
+}, { passive: false });
+
+document.addEventListener("touchend", () => {
+  if (!tabDrag) return;
+  const d = tabDrag.dx, idx = tabDrag.idx, axis = tabDrag.axis;
+  tabDrag = null;
+  if (axis !== "x") return;
+  const w = tabViewport.clientWidth || 1;
+  const max = TAB_ORDER.length - 1;
+  let ni = idx;
+  if (Math.abs(d) > w * 0.18) ni = d < 0 ? Math.min(max, idx + 1) : Math.max(0, idx - 1);
+  tabTrack.style.transition = "";
+  tabViewport.style.transition = "";
+  if (ni === idx) {
+    placeTrack(idx, true);
+    syncTabHeight(true);
+  } else {
+    switchTab(TAB_ORDER[ni]);
+  }
+}, { passive: true });
+
+document.addEventListener("touchcancel", () => {
+  if (!tabDrag) return;
+  tabDrag = null;
+  tabTrack.style.transition = "";
+  tabViewport.style.transition = "";
+  placeTrack(tabIndex(), true);
+  syncTabHeight(true);
+}, { passive: true });
+
+window.addEventListener("resize", () => {
+  placeTrack(tabIndex(), false);
+  syncTabHeight(false);
+});
+
+if (window.ResizeObserver) {
+  TAB_ORDER.forEach(k => {
+    new ResizeObserver(() => { if (!tabDrag && k === currentTab) syncTabHeight(false); }).observe(tabPanels[k]);
+  });
+}
+
+document.querySelectorAll("[data-filter]").forEach(chip => {
+  chip.classList.toggle("active", chip.dataset.filter === currentFilter);
+  chip.addEventListener("click", () => {
+    currentFilter = chip.dataset.filter;
+    sessionStorage.setItem("mg_filter", currentFilter);
+    document.querySelectorAll("[data-filter]").forEach(c => c.classList.toggle("active", c === chip));
+    syncUI();
+  });
+});
+
+document.querySelectorAll("[data-alert]").forEach(sw => {
+  sw.addEventListener("click", () => {
+    const k = sw.dataset.alert;
+    localStorage.setItem(k, getBool(k, ALERT_DEFAULTS[k]) ? "0" : "1");
+    syncSwitches();
+  });
+});
+
+document.querySelectorAll("[data-fav-switch]").forEach(sw => {
+  sw.addEventListener("click", () => {
+    const id = sw.dataset.favSwitch;
+    localStorage.setItem("fav_" + id, isFav(id) ? "0" : "1");
+    syncUI();
+  });
+});
+
+const heroTrack = document.getElementById("hero-track");
+const heroDots = document.querySelectorAll("#hero-dots .hero-dot");
+if (heroTrack) {
+  heroTrack.addEventListener("scroll", () => {
+    const w = heroTrack.clientWidth || 1;
+    const idx = Math.max(0, Math.min(heroDots.length - 1, Math.round(heroTrack.scrollLeft / w)));
+    heroDots.forEach((d, i) => d.classList.toggle("active", i === idx));
+  }, { passive: true });
+}
+
+document.querySelectorAll("[data-hero-jump]").forEach(slide => {
+  slide.addEventListener("click", () => {
+    const id = slide.dataset.heroJump;
+    currentFilter = "all";
+    sessionStorage.setItem("mg_filter", "all");
+    document.querySelectorAll("[data-filter]").forEach(c => c.classList.toggle("active", c.dataset.filter === "all"));
+    openId = id;
+    sessionStorage.setItem("mg_open", id);
+    syncUI();
+    const card = document.getElementById("card-" + id);
+    if (card) card.scrollIntoView({ behavior: "smooth", block: "center" });
+  });
+});
+
+const openBoramBtn = document.getElementById("open-boram-notice");
+const noticeModal = document.getElementById("notice-modal");
+const closeNoticeBtn = document.getElementById("close-notice-modal");
+if (openBoramBtn && noticeModal) {
+  openBoramBtn.addEventListener("click", () => {
+    noticeModal.classList.remove("hidden");
+    document.body.style.overflow = "hidden";
+  });
+}
+if (closeNoticeBtn && noticeModal) {
+  closeNoticeBtn.addEventListener("click", () => {
+    noticeModal.classList.add("hidden");
+    document.body.style.overflow = "";
+  });
+}
+
+syncUI();
+syncSwitches();
+renderCalendar();
+switchTab(currentTab);
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register("./sw.js").catch(function () {});
+  });
+}
+</script>
+</body>
+</html>
