@@ -2107,6 +2107,8 @@ if ("serviceWorker" in navigator) {
   var ua = navigator.userAgent || "";
   var isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   var otherIOSBrowser = /CriOS|FxiOS|EdgiOS|OPiOS|Whale/.test(ua);
+  var isAndroid = /Android/i.test(ua);
+  var isInApp = /KAKAOTALK|NAVER|Instagram|FBAN|FBAV|Line|DaumApps/i.test(ua);
   var mode = "";
   var deferredPrompt = null;
   var btn = document.getElementById("install-banner-btn");
@@ -2114,7 +2116,16 @@ if ("serviceWorker" in navigator) {
   var guide = document.getElementById("install-guide");
   var guideClose = document.getElementById("install-guide-close");
   function show(m) { mode = m; banner.classList.remove("hidden"); }
+  function setGuideText() {
+    if (!guide) return;
+    var gd = guide.querySelector(".ib-guide-d");
+    if (!gd) return;
+    if (isAndroid && isInApp) gd.innerHTML = "우측 하단 <b>⋮</b> → <b>다른 브라우저로 열기</b> → <b>홈 화면에 추가</b>";
+    else if (isAndroid) gd.innerHTML = "우측 상단 <b>⋮</b> → <b>앱 설치</b> (또는 <b>홈 화면에 추가</b>)";
+    else gd.innerHTML = "하단 공유(□↑) → <b>홈 화면에 추가</b> → <b>추가</b>";
+  }
   if (isIOS && !otherIOSBrowser) show("ios");
+  else if (isAndroid) show("android");
   window.addEventListener("beforeinstallprompt", function (e) {
     e.preventDefault();
     deferredPrompt = e;
@@ -2133,8 +2144,9 @@ if ("serviceWorker" in navigator) {
         if (dp.userChoice && dp.userChoice.then) {
           dp.userChoice.then(function (c) { if (c && c.outcome === "accepted") banner.classList.add("hidden"); }).catch(function () {});
         }
-      } catch (e) { if (guide) guide.classList.remove("hidden"); }
+      } catch (e) { setGuideText(); if (guide) guide.classList.remove("hidden"); }
     } else if (guide) {
+      setGuideText();
       guide.classList.remove("hidden");
     }
   });
@@ -2146,5 +2158,6 @@ if ("serviceWorker" in navigator) {
   });
 })();
 </script>
+<script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "ec36e6d3d1254e42881a878cd18d1ebb"}'></script>
 </body>
 </html>
