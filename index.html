@@ -863,11 +863,95 @@
   }
   .hidden { display: none !important; }
 
+  /* 앱 설치 안내 배너 */
+  .install-banner {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 12px;
+    padding: 8px 10px 8px 12px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #0F3F6E 0%, #0E6FB8 100%);
+    color: #FFFFFF;
+    box-shadow: 0 4px 14px rgba(11, 68, 112, 0.20);
+  }
+  .install-banner .ib-ico { font-size: 15px; line-height: 1; flex-shrink: 0; }
+  .install-banner .ib-text {
+    flex: 1;
+    min-width: 0;
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .install-banner .ib-install {
+    flex-shrink: 0;
+    height: 30px;
+    padding: 0 13px;
+    border-radius: 999px;
+    background: #FFFFFF;
+    color: #0B5C9E;
+    font-size: 12px;
+    font-weight: 800;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+  }
+  .install-banner .ib-close {
+    flex-shrink: 0;
+    width: 26px;
+    height: 26px;
+    border-radius: 999px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: rgba(255, 255, 255, 0.86);
+    font-size: 19px;
+    line-height: 1;
+  }
+  .ib-guide {
+    position: fixed;
+    inset: 0;
+    z-index: 70;
+    background: rgba(15, 30, 46, 0.42);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .ib-guide-card {
+    width: 100%;
+    max-width: 320px;
+    background: #FFFFFF;
+    border-radius: 18px;
+    padding: 18px 18px 14px;
+    box-shadow: 0 14px 40px rgba(6, 58, 100, 0.25);
+    text-align: center;
+  }
+  .ib-guide-t { font-size: 14px; font-weight: 800; color: #0F1E2E; line-height: 1.4; }
+  .ib-guide-d { margin-top: 8px; font-size: 13px; color: var(--quiet); line-height: 1.5; }
+  .ib-guide-ok {
+    margin-top: 14px;
+    width: 100%;
+    height: 42px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #0F84D6 0%, #1BA7DB 100%);
+    color: #FFFFFF;
+    font-size: 13.5px;
+    font-weight: 800;
+  }
+
 </style>
 </head>
 <body>
 
 <div class="wrap">
+  <div class="install-banner hidden" id="install-banner" role="region" aria-label="앱 설치 안내">
+    <span class="ib-ico" aria-hidden="true">📲</span>
+    <span class="ib-text">앱으로 설치하고 19시 알림 받기</span>
+    <button class="ib-install" id="install-banner-btn" type="button">설치하기</button>
+    <button class="ib-close" id="install-banner-close" type="button" aria-label="앱 설치 안내 닫기">×</button>
+  </div>
   <header class="top-head">
     <div class="brand">
       <img src="icons/icon-192.png" alt="세종 물길" style="border-radius:10px;box-shadow:0 2px 8px rgba(10,132,214,0.2);">
@@ -1247,7 +1331,7 @@
     <section class="card">
       <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:8px;">
         <h2 style="margin:0;">알람</h2>
-        <span style="font-size:11.5px;color:var(--quiet);font-weight:600;">준비 중 · 웹앱 전환 시 지원</span>
+        <span id="push-status" style="font-size:11.5px;color:var(--quiet);font-weight:600;text-align:right;line-height:1.35;">매일 19:00 자동 확인 · 마감 하루 전 발송</span>
       </div>
       <div class="set-row">
         <div><div class="t">접수 마감 하루 전 저녁 19시</div></div>
@@ -1289,6 +1373,14 @@
   </div>
 </div>
 
+<div class="ib-guide hidden" id="install-guide" role="dialog" aria-modal="true" aria-label="홈 화면에 추가 안내">
+  <div class="ib-guide-card">
+    <div class="ib-guide-t">홈 화면에 추가하면 19시 알림을 받을 수 있어요</div>
+    <div class="ib-guide-d">하단 공유(□↑) → <b>홈 화면에 추가</b> → <b>추가</b></div>
+    <button class="ib-guide-ok" id="install-guide-close" type="button">알겠어요</button>
+  </div>
+</div>
+
 <div class="modal-back hidden" id="notice-modal" role="dialog" aria-modal="true" aria-label="공지 미리보기">
   <div class="modal-top">
     <div class="modal-title-wrap">
@@ -1319,7 +1411,7 @@
 
 <script>
 const ALERT_DEFAULTS = {
-  alert_apply_prev: true,
+  alert_apply_prev: false,
   alert_apply_day: true,
   alert_announce: true,
   alert_pay_prev: true,
@@ -1630,6 +1722,7 @@ document.querySelectorAll("[data-fav]").forEach(btn => {
     const id = btn.dataset.fav;
     localStorage.setItem("fav_" + id, isFav(id) ? "0" : "1");
     syncUI();
+    syncPushPoolsIfOn();
   });
 });
 
@@ -1763,11 +1856,133 @@ document.querySelectorAll("[data-filter]").forEach(chip => {
   });
 });
 
-document.querySelectorAll("[data-alert]").forEach(sw => {
-  sw.addEventListener("click", () => {
-    const k = sw.dataset.alert;
-    localStorage.setItem(k, getBool(k, ALERT_DEFAULTS[k]) ? "0" : "1");
+/* ── 웹 푸시 알림 (Cloudflare Worker + KV) ───────────────── */
+const PUSH_API = "https://sejong-mulgil-push.slsapp3626.workers.dev";
+const VAPID_PUBLIC_KEY = "BHziaHzd1kuxCOKRJa0oD58T8aE1IHsgufYtwJFppjeBSEAkwzackFic_t_Csjrlr9GzF-8oOG97JIHbO3uHsVE";
+const PUSH_POOL_KEY = { "boram": "boram", "disabled-sports": "disabled", "cheongsa": "cheongsa", "hansol": "hansol", "areum": "areum", "garak": "garak" };
+const PUSH_POOL_IDS = Object.keys(PUSH_POOL_KEY);
+const PUSH_STATUS_IDLE = "매일 19:00 자동 확인 · 마감 하루 전 발송";
+const PUSH_STATUS_ON = "알림 켜짐 · 매일 19:00에 마감 하루 전 알려줘요";
+const PUSH_STATUS_DENIED = "알림 권한이 꺼져 있어요 · 브라우저 설정에서 허용해주세요";
+const PUSH_STATUS_UNSUPPORTED = "이 브라우저는 푸시 알림을 지원하지 않아요";
+const PUSH_STATUS_IOS_GUIDE = "홈 화면에 추가한 앱에서 열면 알림을 켤 수 있어요";
+const PUSH_STATUS_ERROR = "알림 연결에 실패했어요 · 잠시 후 다시 시도해 주세요";
+
+function isStandaloneMode() {
+  return (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true;
+}
+function isIOSDevice() {
+  return /iPad|iPhone|iPod/.test(navigator.userAgent || "") || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+}
+function setPushStatus(txt) {
+  const el = document.getElementById("push-status");
+  if (el) el.textContent = txt || PUSH_STATUS_IDLE;
+}
+function pushSupported() {
+  return ("serviceWorker" in navigator) && ("PushManager" in window) && ("Notification" in window);
+}
+function urlBase64ToUint8Array(base64String) {
+  const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
+  const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
+  const raw = atob(base64);
+  const out = new Uint8Array(raw.length);
+  for (let i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
+  return out;
+}
+function pushPools() {
+  const picked = PUSH_POOL_IDS.filter(id => isFav(id)).map(id => PUSH_POOL_KEY[id]);
+  return picked.length ? picked : PUSH_POOL_IDS.map(id => PUSH_POOL_KEY[id]);
+}
+function subToJson(sub) {
+  if (sub && sub.toJSON) { try { return sub.toJSON(); } catch (e) {} }
+  const j = { endpoint: sub.endpoint, keys: {} };
+  if (sub.getKey) {
+    const k = sub.getKey("p256dh"), a = sub.getKey("auth");
+    const enc = b => btoa(String.fromCharCode.apply(null, new Uint8Array(b))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    if (k) j.keys.p256dh = enc(k);
+    if (a) j.keys.auth = enc(a);
+  }
+  return j;
+}
+async function postPush(path, body) {
+  const res = await fetch(PUSH_API + path, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body)
+  });
+  return res.ok;
+}
+async function enablePush() {
+  if (!pushSupported()) { setPushStatus(PUSH_STATUS_UNSUPPORTED); return false; }
+  if (isIOSDevice() && !isStandaloneMode()) { setPushStatus(PUSH_STATUS_IOS_GUIDE); return false; }
+  try {
+    if (Notification.permission === "denied") { setPushStatus(PUSH_STATUS_DENIED); return false; }
+    if (Notification.permission === "default") {
+      const p = await Notification.requestPermission();
+      if (p !== "granted") { setPushStatus(p === "denied" ? PUSH_STATUS_DENIED : "알림을 받으려면 권한을 허용해 주세요"); return false; }
+    }
+    const reg = await navigator.serviceWorker.ready;
+    let sub = await reg.pushManager.getSubscription();
+    if (!sub) {
+      sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY) });
+    }
+    const ok = await postPush("/subscribe", { subscription: subToJson(sub), enabled: true, pools: pushPools() });
+    if (!ok) throw new Error("subscribe failed");
+    setPushStatus(PUSH_STATUS_ON);
+    return true;
+  } catch (e) {
+    setPushStatus(PUSH_STATUS_ERROR);
+    return false;
+  }
+}
+async function disablePush() {
+  try {
+    const reg = await navigator.serviceWorker.ready;
+    const sub = await reg.pushManager.getSubscription();
+    if (sub) await postPush("/unsubscribe", { endpoint: sub.endpoint });
+  } catch (e) {}
+  setPushStatus(PUSH_STATUS_IDLE);
+}
+async function syncPushPoolsIfOn() {
+  if (!getBool("alert_apply_prev", false) || !pushSupported()) return;
+  try {
+    const reg = await navigator.serviceWorker.ready;
+    const sub = await reg.pushManager.getSubscription();
+    if (!sub) return;
+    await postPush("/subscribe", { subscription: subToJson(sub), enabled: true, pools: pushPools() });
+  } catch (e) {}
+}
+
+(async function initPushState() {
+  if (!getBool("alert_apply_prev", false)) return;
+  if (!pushSupported()) {
+    localStorage.setItem("alert_apply_prev", "0");
     syncSwitches();
+    setPushStatus(PUSH_STATUS_UNSUPPORTED);
+    return;
+  }
+  try {
+    const reg = await navigator.serviceWorker.ready;
+    const sub = await reg.pushManager.getSubscription();
+    if (sub && Notification.permission === "granted") setPushStatus(PUSH_STATUS_ON);
+    else { localStorage.setItem("alert_apply_prev", "0"); syncSwitches(); setPushStatus(PUSH_STATUS_IDLE); }
+  } catch (e) { setPushStatus(PUSH_STATUS_IDLE); }
+})();
+
+document.querySelectorAll("[data-alert]").forEach(sw => {
+  sw.addEventListener("click", async () => {
+    const k = sw.dataset.alert;
+    const next = !getBool(k, ALERT_DEFAULTS[k]);
+    localStorage.setItem(k, next ? "1" : "0");
+    syncSwitches();
+    if (k === "alert_apply_prev") {
+      if (next) {
+        const ok = await enablePush();
+        if (!ok) { localStorage.setItem(k, "0"); syncSwitches(); }
+      } else {
+        await disablePush();
+      }
+    }
   });
 });
 
@@ -1776,6 +1991,7 @@ document.querySelectorAll("[data-fav-switch]").forEach(sw => {
     const id = sw.dataset.favSwitch;
     localStorage.setItem("fav_" + id, isFav(id) ? "0" : "1");
     syncUI();
+    syncPushPoolsIfOn();
   });
 });
 
@@ -1830,6 +2046,61 @@ if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("./sw.js").catch(function () {});
   });
 }
+</script>
+<script>
+/* ── 앱 설치 안내 배너 ───────────────── */
+(function () {
+  var banner = document.getElementById("install-banner");
+  if (!banner) return;
+  function standaloneOn() {
+    return (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true;
+  }
+  function kstToday() {
+    return new Date(Date.now() + 9 * 60 * 60 * 1000).toISOString().slice(0, 10);
+  }
+  if (standaloneOn()) { banner.classList.add("hidden"); return; }
+  try { if (localStorage.getItem("install_banner_dismissed") === kstToday()) return; } catch (e) {}
+  var ua = navigator.userAgent || "";
+  var isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  var otherIOSBrowser = /CriOS|FxiOS|EdgiOS|OPiOS|Whale/.test(ua);
+  var mode = "";
+  var deferredPrompt = null;
+  var btn = document.getElementById("install-banner-btn");
+  var closeBtn = document.getElementById("install-banner-close");
+  var guide = document.getElementById("install-guide");
+  var guideClose = document.getElementById("install-guide-close");
+  function show(m) { mode = m; banner.classList.remove("hidden"); }
+  if (isIOS && !otherIOSBrowser) show("ios");
+  window.addEventListener("beforeinstallprompt", function (e) {
+    e.preventDefault();
+    deferredPrompt = e;
+    show("android");
+  });
+  window.addEventListener("appinstalled", function () {
+    deferredPrompt = null;
+    banner.classList.add("hidden");
+  });
+  if (btn) btn.addEventListener("click", function () {
+    if (mode === "android" && deferredPrompt) {
+      try {
+        var dp = deferredPrompt;
+        deferredPrompt = null;
+        dp.prompt();
+        if (dp.userChoice && dp.userChoice.then) {
+          dp.userChoice.then(function (c) { if (c && c.outcome === "accepted") banner.classList.add("hidden"); }).catch(function () {});
+        }
+      } catch (e) { if (guide) guide.classList.remove("hidden"); }
+    } else if (guide) {
+      guide.classList.remove("hidden");
+    }
+  });
+  if (guideClose) guideClose.addEventListener("click", function () { if (guide) guide.classList.add("hidden"); });
+  if (guide) guide.addEventListener("click", function (e) { if (e.target === guide) guide.classList.add("hidden"); });
+  if (closeBtn) closeBtn.addEventListener("click", function () {
+    banner.classList.add("hidden");
+    try { localStorage.setItem("install_banner_dismissed", kstToday()); } catch (e) {}
+  });
+})();
 </script>
 </body>
 </html>
