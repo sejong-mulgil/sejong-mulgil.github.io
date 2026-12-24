@@ -1336,7 +1336,7 @@
           <div class="divider"></div>
           <div class="steps">
             <div class="step-row done"><span class="l"><span class="dot done"></span>재등록</span><span class="r">가장 먼저</span></div>
-            <div class="step-row" data-label="7단지 입주민 접수" data-short="입주민 접수" data-start="2026-12-21T00:00:00+09:00" data-end="2026-12-27T23:59:59+09:00"><span class="l"><span class="dot"></span>7단지 입주민 접수</span><span class="r">12/21 ~ 12/27</span></div>
+            <div class="step-row" data-label="입주민 접수" data-short="입주민 접수" data-start="2026-12-21T00:00:00+09:00" data-end="2026-12-27T23:59:59+09:00"><span class="l"><span class="dot"></span>입주민 접수</span><span class="r">12/21 ~ 12/27</span></div>
             <div class="step-row" data-label="타단지 접수" data-short="타단지 접수" data-start="2026-12-28T00:00:00+09:00" data-end="2026-12-31T23:59:59+09:00"><span class="l"><span class="dot"></span>타단지 접수</span><span class="r">12/28 ~ 12/31</span></div>
           </div>
           <div class="memo">입주민 먼저 · 타단지는 매월 마지막 주 접수</div>
@@ -1442,7 +1442,7 @@
         <div class="ev-item">
           <div class="ev-left">
             <div class="ev-pool" style="display:flex;align-items:center;gap:6px;"><i class="ldot p-garak"></i>가락마을 7단지 수영장 · 입주민</div>
-            <div class="ev-stage">7단지 입주민 접수 12/21 ~ 12/27</div>
+            <div class="ev-stage">입주민 접수 12/21 ~ 12/27</div>
           </div>
           <span class="ev-badge apply">접수 중</span>
         </div>
@@ -1620,7 +1620,7 @@ const DEC_EVENTS = {
     { pool: "아름동 복컴 수영장", stage: "신규 접수 (12/19~22)", type: "apply", label: "접수" }
   ],
   21: [
-    { pool: "가락마을 7단지 수영장", stage: "7단지 입주민 접수 시작 (12/21~27)", type: "apply", label: "접수 시작" },
+    { pool: "가락마을 7단지 수영장", stage: "입주민 접수 시작 (12/21~27)", type: "apply", label: "접수 시작" },
     { pool: "정부세종청사체육관", stage: "1차 접수 마감 (12/18~21)", type: "apply", label: "1차 마감" },
     { pool: "보람동 복컴 수영장", stage: "신규 접수 10:00 시작 (12/21~23 18:00)", type: "apply", label: "접수 시작" },
     { pool: "세종장애인형국민체육센터", stage: "추첨 접수 14:00 시작 (12/21~23 23:59)", type: "apply", label: "접수 시작" },
@@ -1635,7 +1635,7 @@ const DEC_EVENTS = {
     { pool: "정부세종청사체육관", stage: "1차 마감 (12/18~21) · 2차 12/24 10:00 예정", type: "announce", label: "2차 예정" }
   ],
   23: [
-    { pool: "가락마을 7단지 수영장", stage: "7단지 입주민 접수 진행 (12/21~27)", type: "apply", label: "접수" },
+    { pool: "가락마을 7단지 수영장", stage: "입주민 접수 진행 (12/21~27)", type: "apply", label: "접수" },
     { pool: "보람동 복컴 수영장", stage: "신규 접수 마감 · 18:00까지 (12/21~23)", type: "apply", label: "접수 마감" },
     { pool: "세종장애인형국민체육센터", stage: "추첨 접수 마감 · 23:59까지 (12/21~23)", type: "apply", label: "접수 마감" },
     { pool: "정부세종청사체육관", stage: "1차 마감 (12/18~21) · 2차 12/24 10:00 예정", type: "announce", label: "2차 예정" },
@@ -1661,7 +1661,7 @@ const DEC_EVENTS = {
     { pool: "세종장애인형국민체육센터", stage: "당첨자 결제 진행 (12/24~28 12:00)", type: "pay", label: "결제" }
   ],
   27: [
-    { pool: "가락마을 7단지 수영장", stage: "7단지 입주민 접수 마감 (12/21~27)", type: "apply", label: "접수 마감" },
+    { pool: "가락마을 7단지 수영장", stage: "입주민 접수 마감 (12/21~27)", type: "apply", label: "접수 마감" },
     { pool: "보람동 복컴 수영장", stage: "당첨자 결제 진행 (12/24~28 18:00)", type: "pay", label: "결제" },
     { pool: "세종장애인형국민체육센터", stage: "당첨자 결제 진행 (12/24~28 12:00)", type: "pay", label: "결제" }
   ],
@@ -1827,8 +1827,12 @@ function syncLiveStatus() {
     if (activeRow) {
       const msLeft = e - nowMs;
       const isUrgent = msLeft <= 24 * 3600 * 1000 && msLeft > 0;
-      const isApplyOpen = /재등록|접수/.test(activeRow.dataset.label || "");
-      pill.classList.add(isUrgent ? "urgent" : "calm");
+      const rawLabel = activeRow.dataset.label || "";
+      const isApplyOpen = /재등록|접수/.test(rawLabel);
+      const isPayOpen = /결제/.test(rawLabel);
+      const isAnnounce = /발표|추첨/.test(rawLabel);
+      const tone = isApplyOpen ? "urgent" : (isPayOpen ? "calm" : (isAnnounce ? "warn" : "calm"));
+      pill.classList.add(tone);
       card.dataset.urgent = isApplyOpen ? "1" : "0";
       pill.innerHTML = `${label} 중<br>~${endTxt}`;
       if (sub) sub.textContent = isUrgent ? `${pick.dataset.label} 마감 임박 · ~${endTxt}` : `${pick.dataset.label} 진행 중 · ~${endTxt}`;
@@ -1837,7 +1841,12 @@ function syncLiveStatus() {
       const sp = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(startDate);
       const sYmd = Number(sp.find(p => p.type === "year").value) * 10000 + Number(sp.find(p => p.type === "month").value) * 100 + Number(sp.find(p => p.type === "day").value);
       const isToday = (sYmd === today.ymd);
-      pill.classList.add(isToday ? "warn" : "calm");
+      const rawLabel = pick.dataset.label || "";
+      const isApply = /재등록|접수/.test(rawLabel);
+      const isPay = /결제/.test(rawLabel);
+      const isAnnounce = /발표|추첨/.test(rawLabel);
+      const tone = isApply ? "urgent" : (isPay ? "calm" : (isAnnounce ? "warn" : (isToday ? "warn" : "calm")));
+      pill.classList.add(tone);
       card.dataset.urgent = "0";
       pill.innerHTML = `${label} 예정<br>${startTxt}`;
       if (sub) sub.textContent = isToday ? `오늘 ${pick.dataset.label} · ${startTxt}` : `${pick.dataset.label} 예정 · ${startTxt}`;
