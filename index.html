@@ -1492,8 +1492,8 @@
     </section>
 
     <section class="card" id="feedback-card" style="margin-top:12px;">
-      <div style="margin-bottom:10px;">
-        <h2 id="fb-title" style="margin:0;font-size:17px;user-select:none;-webkit-user-select:none;">의견 보내기</h2>
+      <div id="fb-title" style="margin-bottom:10px;padding:4px 0;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;">
+        <h2 style="margin:0;font-size:17px;">의견 보내기</h2>
         <div style="font-size:12px;color:var(--quiet);margin-top:2px;">수영장 추가 · 일정 오류 · 기능 제안</div>
       </div>
       <div id="fb-cats" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
@@ -2808,13 +2808,13 @@ if ("serviceWorker" in navigator) {
     showLock("잠금 완료.");
   });
 
-  // 비밀 제스처: '의견 보내기' 제목 5번 연속 탭
+  // 비밀 제스처: '의견 보내기' 제목 영역 5번 탭 (여유 2.5초)
   var taps = 0, tapTimer = null;
   if (titleEl) {
     titleEl.addEventListener("click", function(){
       taps++;
       clearTimeout(tapTimer);
-      tapTimer = setTimeout(function(){ taps = 0; }, 1600);
+      tapTimer = setTimeout(function(){ taps = 0; }, 2500);
       if (taps >= 5) { taps = 0; openAdmin(); }
     });
   }
