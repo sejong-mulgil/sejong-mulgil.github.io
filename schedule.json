@@ -8,14 +8,14 @@
     { "start": 10, "end": 14, "label": "청사 재등록", "cls": "p-cheongsa", "kind": "rereg" },
     { "start": 10, "end": 17, "label": "한솔·아름 재등록", "cls": "p-hansol", "kind": "rereg" },
     { "start": 14, "end": 20, "label": "장애인형 재등록", "cls": "p-bangok", "kind": "rereg" },
-    { "start": 18, "end": 21, "label": "청사", "cls": "p-cheongsa", "kind": "apply" },
-    { "start": 19, "end": 22, "label": "아름", "cls": "p-areum", "kind": "apply" },
-    { "start": 21, "end": 22, "label": "한솔", "cls": "p-hansol", "kind": "apply" },
-    { "start": 21, "end": 23, "label": "보람", "cls": "p-boram", "kind": "apply" },
-    { "start": 21, "end": 23, "label": "장애인형체육센터", "cls": "p-bangok", "kind": "apply" },
-    { "start": 24, "end": 24, "label": "청사 2차", "cls": "p-cheongsa", "kind": "apply" },
-    { "start": 21, "end": 27, "label": "가락 입주민", "cls": "p-garak", "kind": "apply" },
-    { "start": 28, "end": 31, "label": "가락 타단지", "cls": "p-garak", "kind": "apply" }
+    { "start": 18, "end": 21, "label": "청사 신규", "cls": "p-cheongsa", "kind": "apply" },
+    { "start": 19, "end": 22, "label": "아름 신규", "cls": "p-areum", "kind": "apply" },
+    { "start": 21, "end": 22, "label": "한솔 신규", "cls": "p-hansol", "kind": "apply" },
+    { "start": 21, "end": 23, "label": "보람 신규", "cls": "p-boram", "kind": "apply" },
+    { "start": 21, "end": 23, "label": "장애인형 신규", "cls": "p-bangok", "kind": "apply" },
+    { "start": 24, "end": 24, "label": "청사 2차 신규", "cls": "p-cheongsa", "kind": "apply" },
+    { "start": 21, "end": 27, "label": "가락 입주민 신규", "cls": "p-garak", "kind": "apply" },
+    { "start": 28, "end": 31, "label": "가락 타단지 신규", "cls": "p-garak", "kind": "apply" }
   ],
   "pools": {
     "boram": {

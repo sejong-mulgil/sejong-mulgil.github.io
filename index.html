@@ -1714,14 +1714,14 @@ let APPLY_SPANS = [
   { start: 10, end: 14, label: "청사 재등록", cls: "p-cheongsa", kind: "rereg" },
   { start: 10, end: 17, label: "한솔·아름 재등록", cls: "p-hansol", kind: "rereg" },
   { start: 14, end: 20, label: "장애인형 재등록", cls: "p-bangok", kind: "rereg" },
-  { start: 18, end: 21, label: "청사", cls: "p-cheongsa", kind: "apply" },
-  { start: 19, end: 22, label: "아름", cls: "p-areum", kind: "apply" },
-  { start: 21, end: 22, label: "한솔", cls: "p-hansol", kind: "apply" },
-  { start: 21, end: 23, label: "보람", cls: "p-boram", kind: "apply" },
-  { start: 21, end: 23, label: "장애인형체육센터", cls: "p-bangok", kind: "apply" },
-  { start: 24, end: 24, label: "청사 2차", cls: "p-cheongsa", kind: "apply" },
-  { start: 21, end: 27, label: "가락 입주민", cls: "p-garak", kind: "apply" },
-  { start: 28, end: 31, label: "가락 타단지", cls: "p-garak", kind: "apply" }
+  { start: 18, end: 21, label: "청사 신규", cls: "p-cheongsa", kind: "apply" },
+  { start: 19, end: 22, label: "아름 신규", cls: "p-areum", kind: "apply" },
+  { start: 21, end: 22, label: "한솔 신규", cls: "p-hansol", kind: "apply" },
+  { start: 21, end: 23, label: "보람 신규", cls: "p-boram", kind: "apply" },
+  { start: 21, end: 23, label: "장애인형 신규", cls: "p-bangok", kind: "apply" },
+  { start: 24, end: 24, label: "청사 2차 신규", cls: "p-cheongsa", kind: "apply" },
+  { start: 21, end: 27, label: "가락 입주민 신규", cls: "p-garak", kind: "apply" },
+  { start: 28, end: 31, label: "가락 타단지 신규", cls: "p-garak", kind: "apply" }
 ];
 
 async function loadExternalSchedule() {
@@ -2365,11 +2365,38 @@ document.querySelectorAll("[data-fav-switch]").forEach(sw => {
 const heroTrack = document.getElementById("hero-track");
 const heroDots = document.querySelectorAll("#hero-dots .hero-dot");
 if (heroTrack) {
+  let heroIdx = 0;
+  let heroTimer = null;
+  let heroPaused = false;
+  const heroSlidesCount = heroDots.length || 3;
+  const getHeroStep = () => {
+    const first = heroTrack.querySelector(".hero-slide");
+    return first ? (first.getBoundingClientRect().width + 10) : (heroTrack.clientWidth || 1);
+  };
+  const stopHeroAuto = () => { if (heroTimer) { clearInterval(heroTimer); heroTimer = null; } };
+  const startHeroAuto = () => {
+    stopHeroAuto();
+    if (heroSlidesCount < 2) return;
+    heroTimer = setInterval(() => {
+      if (heroPaused || document.hidden) return;
+      heroIdx = (heroIdx + 1) % heroSlidesCount;
+      heroTrack.scrollTo({ left: heroIdx * getHeroStep(), behavior: "smooth" });
+      heroDots.forEach((d, i) => d.classList.toggle("active", i === heroIdx));
+    }, 4000);
+  };
   heroTrack.addEventListener("scroll", () => {
-    const w = heroTrack.clientWidth || 1;
-    const idx = Math.max(0, Math.min(heroDots.length - 1, Math.round(heroTrack.scrollLeft / w)));
+    const step = getHeroStep() || 1;
+    const idx = Math.max(0, Math.min(heroSlidesCount - 1, Math.round(heroTrack.scrollLeft / step)));
+    heroIdx = idx;
     heroDots.forEach((d, i) => d.classList.toggle("active", i === idx));
   }, { passive: true });
+  heroTrack.addEventListener("touchstart", () => { heroPaused = true; stopHeroAuto(); }, { passive: true });
+  heroTrack.addEventListener("touchend", () => { heroPaused = false; startHeroAuto(); }, { passive: true });
+  heroTrack.addEventListener("touchcancel", () => { heroPaused = false; startHeroAuto(); }, { passive: true });
+  heroTrack.addEventListener("mouseenter", () => { heroPaused = true; });
+  heroTrack.addEventListener("mouseleave", () => { heroPaused = false; });
+  document.addEventListener("visibilitychange", () => { if (document.hidden) stopHeroAuto(); else startHeroAuto(); });
+  startHeroAuto();
 }
 
 document.querySelectorAll("[data-hero-jump]").forEach(slide => {
@@ -2575,9 +2602,17 @@ if ("serviceWorker" in navigator) {
   var sendBtn = document.getElementById("fb-send");
   if (!input || !sendBtn) return;
 
+  var FB_PLACEHOLDERS = {
+    "수영장 추가": "예: 조치원 수영장도 추가해 주세요",
+    "일정 오류": "예: 보람동 결제 마감 시간이 달라요",
+    "기능 제안": "예: 마감 1시간 전 알림도 있으면 좋겠어요"
+  };
+  if (FB_PLACEHOLDERS[cat]) input.placeholder = FB_PLACEHOLDERS[cat];
+
   btns.forEach(function (b) {
     b.addEventListener("click", function () {
       cat = b.dataset.cat;
+      if (FB_PLACEHOLDERS[cat]) input.placeholder = FB_PLACEHOLDERS[cat];
       btns.forEach(function (x) {
         var on = x === b;
         x.classList.toggle("active", on);
