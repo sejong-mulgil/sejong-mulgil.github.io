@@ -1,4 +1,4 @@
-const CACHE_NAME = "sejong-mulgil-v3";
+const CACHE_NAME = "sejong-mulgil-v4";
 const STATIC_ASSETS = [
   "./",
   "./index.html",
@@ -81,9 +81,12 @@ self.addEventListener("notificationclick", (event) => {
   const target = (event.notification.data && event.notification.data.url) || "./";
   const absUrl = new URL(target, self.location.origin).href;
   event.waitUntil(
-    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((clientList) => {
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(async (clientList) => {
       for (const client of clientList) {
         if (client.url === absUrl || client.url.startsWith(self.location.origin)) {
+          if (client.url !== absUrl && typeof client.navigate === "function") {
+            try { await client.navigate(absUrl); } catch (e) {}
+          }
           return client.focus();
         }
       }
