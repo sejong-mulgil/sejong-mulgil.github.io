@@ -1685,6 +1685,40 @@ function syncLiveStatus() {
       if (sub) sub.textContent = isToday ? `오늘 ${pick.dataset.label} · ${startTxt}` : `${pick.dataset.label} 예정 · ${startTxt}`;
     }
   });
+  const urgentCount = document.querySelectorAll('.pool-card[data-urgent="1"]').length;
+  const urgentChip = document.querySelector('[data-filter="urgent"]');
+  if (urgentChip) urgentChip.textContent = `마감 임박 ${urgentCount}`;
+  // Hero slides: sync label/title from live cards
+  const heroUpdates = [
+    ["boram", "보람동 복컴 수영장"],
+    ["disabled-sports", "장애인형체육센터"],
+    ["cheongsa", "정부세종청사"]
+  ];
+  heroUpdates.forEach(([id, shortName]) => {
+    const slide = document.querySelector(`[data-hero-jump="${id}"]`);
+    const card = document.querySelector(`.pool-card[data-id="${id}"]`);
+    if (!slide || !card) return;
+    const active = card.querySelector(".step-row.active");
+    const next = Array.from(card.querySelectorAll(".step-row[data-start]")).find(r => !r.classList.contains("done") && !r.classList.contains("active"));
+    const pick = active || next;
+    const kEl = slide.querySelector(".hero-k");
+    const tEl = slide.querySelector(".hero-title");
+    const dEl = slide.querySelector(".hero-desc");
+    slide.classList.remove("calm", "warn");
+    if (!pick) {
+      if (kEl) kEl.textContent = "이번 달 모집 종료";
+      if (tEl) tEl.textContent = `${shortName} · 대기 중`;
+      if (dEl) dEl.innerHTML = "다음 달 공고가 올라오면 자동 반영돼요<br>눌러서 상세 일정·공지 보기";
+      slide.classList.add("calm");
+      return;
+    }
+    const whenTxt = active ? `~${fmtKstShort(pick.dataset.end)}` : fmtKstShort(pick.dataset.start);
+    const kTxt = active ? `${pick.dataset.label} 진행 중` : `${pick.dataset.label} 예정`;
+    if (kEl) kEl.innerHTML = active ? `<span class="live-dot"></span>${kTxt}` : kTxt;
+    if (tEl) tEl.textContent = `${shortName} · ${whenTxt}`;
+    if (dEl) dEl.innerHTML = `${active ? "지금 바로 신청·결제 가능" : "곧 시작되는 일정"}<br>눌러서 상세 일정·신청 링크 보기`;
+    slide.classList.add(active ? "calm" : "warn");
+  });
 }
 
 function renderCalendar() {
@@ -1813,20 +1847,16 @@ function syncUI() {
     });
 
     const pill = card.querySelector("[data-pill]");
-    if (pill && ORIG_PILLS[id]) {
-      if (track === "결제 완료") {
-        pill.className = "pill done";
-        pill.innerHTML = "결제 완료";
-      } else {
-        pill.className = "pill " + ORIG_PILLS[id].tone;
-        pill.innerHTML = ORIG_PILLS[id].html;
-      }
+    if (pill && track === "결제 완료") {
+      pill.className = "pill done";
+      pill.innerHTML = "결제 완료";
     }
   });
 
   document.getElementById("list-count").textContent = visible + "곳";
   document.getElementById("empty-state").classList.toggle("hidden", visible > 0);
   syncFavSwitches();
+  syncLiveStatus();
 }
 
 function syncFavSwitches() {
