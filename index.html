@@ -481,7 +481,7 @@
   .cal-swipe-track {
     display: flex;
     width: 200%;
-    transition: transform .34s cubic-bezier(.22, .82, .2, 1);
+    transition: transform .46s cubic-bezier(.16, .84, .22, 1);
     will-change: transform;
   }
   .cal-swipe-track.dragging {
@@ -2101,7 +2101,7 @@ document.addEventListener("touchend", () => {
   const w = tabViewport.clientWidth || 1;
   const max = TAB_ORDER.length - 1;
   let ni = idx;
-  if (Math.abs(d) > w * 0.18) ni = d < 0 ? Math.min(max, idx + 1) : Math.max(0, idx - 1);
+  if (Math.abs(d) > w * 0.24) ni = d < 0 ? Math.min(max, idx + 1) : Math.max(0, idx - 1);
   tabTrack.style.transition = "";
   tabViewport.style.transition = "";
   if (ni === idx) {
@@ -2351,33 +2351,44 @@ document.querySelectorAll("[data-cal-mode]").forEach(btn => {
   const view = document.getElementById("cal-swipe-view");
   const track = document.getElementById("cal-swipe-track");
   if (!view || !track) return;
-  let startX = 0, startY = 0, dx = 0, locking = null, dragging = false;
+  let startX = 0, startY = 0, dx = 0, locking = null, dragging = false, handedOff = false;
   view.addEventListener("touchstart", e => {
     if (e.touches.length !== 1) return;
-    e.stopPropagation();
     startX = e.touches[0].clientX;
     startY = e.touches[0].clientY;
-    dx = 0; locking = null; dragging = true;
+    dx = 0; locking = null; dragging = true; handedOff = false;
     track.classList.add("dragging");
   }, { passive: true });
   view.addEventListener("touchmove", e => {
+    if (handedOff) return;
     if (!dragging || e.touches.length !== 1) return;
-    e.stopPropagation();
     const mx = e.touches[0].clientX - startX;
     const my = e.touches[0].clientY - startY;
     if (locking === null) {
-      if (Math.abs(mx) > 8 || Math.abs(my) > 8) locking = Math.abs(mx) > Math.abs(my) ? "x" : "y";
+      if (Math.abs(mx) > 8 && Math.abs(mx) > Math.abs(my) * 1.15) locking = "x";
+      else if (Math.abs(my) > 8) { dragging = false; track.classList.remove("dragging"); setCalMode(currentCalMode); return; }
       else return;
     }
     if (locking !== "x") { dragging = false; track.classList.remove("dragging"); setCalMode(currentCalMode); return; }
+    // At calendar edges, hand off seamlessly to the outer tab swipe (홈 / 알람)
+    const atLeftEdgeGoingPrev = (currentCalMode === "apply" && mx > 0);
+    const atRightEdgeGoingNext = (currentCalMode === "rereg" && mx < 0);
+    if (atLeftEdgeGoingPrev || atRightEdgeGoingNext) {
+      handedOff = true;
+      dragging = false;
+      track.classList.remove("dragging");
+      setCalMode(currentCalMode);
+      tabDrag = { x: startX, y: startY, axis: "x", dx: 0, idx: tabIndex() };
+      return;
+    }
+    e.stopPropagation();
     dx = mx;
     const basePct = currentCalMode === "rereg" ? -50 : 0;
     const w = view.offsetWidth || 320;
-    let deltaPct = (dx / w) * 50;
-    if ((currentCalMode === "apply" && dx > 0) || (currentCalMode === "rereg" && dx < 0)) deltaPct *= 0.25;
-    track.style.transform = `translateX(${basePct + deltaPct}%)`;
+    track.style.transform = `translateX(${basePct + (dx / w) * 50}%)`;
   }, { passive: true });
   const endDrag = () => {
+    if (handedOff) { handedOff = false; dragging = false; locking = null; dx = 0; return; }
     if (!dragging) return;
     dragging = false;
     track.classList.remove("dragging");
