@@ -1565,7 +1565,7 @@
     <img id="qr-modal-img" src="icons/qr-share.png" alt="세종 물길 QR코드" style="width:220px;height:220px;margin:14px auto 8px;display:block;border-radius:12px;-webkit-touch-callout:default;">
     <div style="font-size:12px;color:var(--quiet);margin-bottom:14px;word-break:break-all;user-select:text;-webkit-user-select:text;">https://sejong-mulgil.github.io/</div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-      <a id="qr-save-btn" href="icons/qr-share.png" download="sejong-mulgil-qr.png" style="display:flex;align-items:center;justify-content:center;text-decoration:none;border-radius:12px;background:var(--water);color:#fff;font-size:14px;font-weight:700;padding:11px;">QR 저장</a>
+      <button type="button" id="qr-save-btn" style="border:0;border-radius:12px;background:var(--water);color:#fff;font-size:14px;font-weight:700;padding:11px;cursor:pointer;">QR 저장</button>
       <button type="button" id="close-qr-modal" style="border:0;border-radius:12px;background:var(--fill);color:var(--text);font-size:14px;font-weight:700;padding:11px;cursor:pointer;">닫기</button>
     </div>
   </div>
@@ -2628,6 +2628,33 @@ if ("serviceWorker" in navigator) {
   if (qrBtn && qrModal) qrBtn.addEventListener("click", function () { qrModal.classList.remove("hidden"); qrModal.style.display = "flex"; });
   if (qrClose && qrModal) qrClose.addEventListener("click", function () { qrModal.classList.add("hidden"); qrModal.style.display = "none"; });
   if (qrModal) qrModal.addEventListener("click", function (e) { if (e.target === qrModal) { qrModal.classList.add("hidden"); qrModal.style.display = "none"; } });
+  var qrSave = document.getElementById("qr-save-btn");
+  var qrImg = document.getElementById("qr-modal-img");
+  if (qrSave && qrImg) qrSave.addEventListener("click", async function () {
+    try {
+      var c = document.createElement("canvas");
+      c.width = qrImg.naturalWidth || 1092;
+      c.height = qrImg.naturalHeight || 1092;
+      c.getContext("2d").drawImage(qrImg, 0, 0, c.width, c.height);
+      var dataUrl = c.toDataURL("image/png");
+      if (navigator.canShare) {
+        var blob = await new Promise(function (r) { c.toBlob(r, "image/png"); });
+        if (blob) {
+          var f = new File([blob], "sejong-mulgil-qr.png", { type: "image/png" });
+          if (navigator.canShare({ files: [f] })) {
+            await navigator.share({ files: [f], title: "세종 물길 QR코드" });
+            return;
+          }
+        }
+      }
+      var a = document.createElement("a");
+      a.href = dataUrl;
+      a.download = "sejong-mulgil-qr.png";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    } catch (e) {}
+  });
 })();
 </script>
 </body>
