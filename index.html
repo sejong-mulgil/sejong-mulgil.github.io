@@ -1814,7 +1814,7 @@ function syncLiveStatus() {
     pill.classList.remove("urgent", "warn", "calm", "muted");
     if (!pick) {
       pill.classList.add("muted");
-      pill.innerHTML = "1월 모집<br>종료";
+      pill.innerHTML = "모집 종료";
       card.dataset.urgent = "0";
       if (sub) sub.textContent = "이번 달 모집 종료 · 다음 공고 대기";
       return;
