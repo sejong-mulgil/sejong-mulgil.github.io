@@ -1975,7 +1975,7 @@ function getBool(key, fb) {
 }
 function isFav(id) { return getBool("fav_" + id, false); }
 function isAlarm(id) {
-  return getBool("alarm_" + id, false);
+  return getBool("alarm_" + id, true);
 }
 function getTrack(id) { return localStorage.getItem("track_" + id) || ""; }
 
@@ -2667,6 +2667,13 @@ if ("serviceWorker" in navigator) {
     } catch (e) {}
   });
 })();
+</script>
+<script>
+document.addEventListener("click", function (e) {
+  if (e.target && e.target.closest && e.target.closest(".switch, .tab-btn, .fb-cat, [data-fav], #fb-send, #share-link-btn, #share-qr-btn, #qr-save-btn, #close-qr-modal")) {
+    try { if (navigator.vibrate) navigator.vibrate(10); } catch (err) {}
+  }
+}, { passive: true });
 </script>
 </body>
 </html>
