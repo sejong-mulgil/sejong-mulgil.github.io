@@ -1996,10 +1996,14 @@ function syncUI() {
 }
 
 function syncFavSwitches() {
+  const masterOn = getBool("alert_apply_prev", ALERT_DEFAULTS.alert_apply_prev);
   document.querySelectorAll("[data-fav-switch]").forEach(sw => {
-    const on = isFav(sw.dataset.favSwitch);
+    const on = masterOn && isFav(sw.dataset.favSwitch);
     sw.classList.toggle("on", on);
     sw.setAttribute("aria-checked", String(on));
+    sw.disabled = !masterOn;
+    const row = sw.closest(".set-row");
+    if (row) row.style.opacity = masterOn ? "1" : "0.42";
   });
 }
 
@@ -2010,6 +2014,7 @@ function syncSwitches() {
     sw.classList.toggle("on", on);
     sw.setAttribute("aria-checked", String(on));
   });
+  syncFavSwitches();
 }
 
 document.querySelectorAll("[data-toggle]").forEach(btn => {
