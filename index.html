@@ -1493,7 +1493,7 @@
 
     <section class="card" id="feedback-card" style="margin-top:12px;">
       <div style="margin-bottom:10px;">
-        <h2 style="margin:0;font-size:17px;">의견 보내기</h2>
+        <h2 id="fb-title" style="margin:0;font-size:17px;user-select:none;-webkit-user-select:none;">의견 보내기</h2>
         <div style="font-size:12px;color:var(--quiet);margin-top:2px;">수영장 추가 · 일정 오류 · 기능 제안</div>
       </div>
       <div id="fb-cats" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
@@ -2671,6 +2671,155 @@ if ("serviceWorker" in navigator) {
       a.remove();
     } catch (e) {}
   });
+})();
+</script>
+<div id="admin-fb-modal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(10,37,64,.48);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:18px;">
+  <div style="width:100%;max-width:420px;max-height:82vh;display:flex;flex-direction:column;background:var(--card,#fff);border-radius:20px;padding:18px;box-shadow:0 18px 48px rgba(10,37,64,.28);border:1px solid var(--line,rgba(0,0,0,.08));box-sizing:border-box;">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;flex-shrink:0;">
+      <div>
+        <div style="font-size:17px;font-weight:800;color:var(--text);">의견함</div>
+        <div id="admin-fb-sub" style="font-size:12px;color:var(--quiet);margin-top:2px;">관리자 전용</div>
+      </div>
+      <button type="button" id="admin-fb-close" style="border:0;background:var(--fill,#f1f5f9);color:var(--text);font-size:13px;font-weight:700;padding:6px 12px;border-radius:999px;cursor:pointer;">닫기</button>
+    </div>
+    <div id="admin-fb-lock" style="display:flex;flex-direction:column;gap:8px;">
+      <input type="password" id="admin-fb-key-input" placeholder="관리자 비밀번호" autocomplete="current-password" style="width:100%;box-sizing:border-box;border:1px solid var(--line,rgba(0,0,0,.12));border-radius:12px;padding:11px 12px;font-size:14px;background:var(--fill,#f8fafc);color:var(--text);outline:none;font-family:inherit;">
+      <div id="admin-fb-err" style="font-size:12.5px;color:#d93025;min-height:16px;"></div>
+      <button type="button" id="admin-fb-unlock" style="border:0;background:var(--water,#0A8CE6);color:#fff;font-size:14px;font-weight:700;padding:11px;border-radius:12px;cursor:pointer;">열기</button>
+    </div>
+    <div id="admin-fb-panel" style="display:none;flex-direction:column;min-height:0;flex:1;">
+      <div style="display:flex;gap:6px;margin-bottom:10px;flex-shrink:0;">
+        <button type="button" id="admin-fb-refresh" style="flex:1;border:1px solid var(--water,#0A8CE6);background:var(--water-soft,rgba(10,140,230,.1));color:var(--water,#0A8CE6);font-size:13px;font-weight:700;padding:8px;border-radius:10px;cursor:pointer;">새로고침</button>
+        <button type="button" id="admin-fb-logout" style="border:1px solid var(--line,rgba(0,0,0,.12));background:transparent;color:var(--quiet);font-size:13px;font-weight:600;padding:8px 12px;border-radius:10px;cursor:pointer;">잠금</button>
+      </div>
+      <div id="admin-fb-list" style="overflow-y:auto;display:flex;flex-direction:column;gap:8px;min-height:120px;"></div>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var ADMIN_API = "https://sejong-mulgil-push.slsapp3626.workers.dev";
+  var STORE_KEY = "mulgil_admin_key";
+  var modal = document.getElementById("admin-fb-modal");
+  var lockBox = document.getElementById("admin-fb-lock");
+  var panelBox = document.getElementById("admin-fb-panel");
+  var keyInput = document.getElementById("admin-fb-key-input");
+  var errBox = document.getElementById("admin-fb-err");
+  var listBox = document.getElementById("admin-fb-list");
+  var subBox = document.getElementById("admin-fb-sub");
+  var titleEl = document.getElementById("fb-title");
+  if (!modal) return;
+
+  function fmtKst(iso) {
+    try {
+      var d = new Date(iso);
+      var p = new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false }).formatToParts(d);
+      var g = function(t){ var f = p.find(function(x){ return x.type === t; }); return f ? f.value : ""; };
+      return g("month") + "/" + g("day") + " " + g("hour") + ":" + g("minute");
+    } catch (e) { return iso || ""; }
+  }
+  function esc(s) {
+    return String(s || "").replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]; });
+  }
+  function showLock(msg) {
+    lockBox.style.display = "flex";
+    panelBox.style.display = "none";
+    subBox.textContent = "관리자 전용";
+    errBox.textContent = msg || "";
+  }
+  async function loadFeedback(key) {
+    errBox.textContent = "";
+    listBox.innerHTML = '<div style="text-align:center;color:var(--quiet);font-size:13px;padding:24px 0;">불러오는 중...</div>';
+    try {
+      var res = await fetch(ADMIN_API + "/feedback/list?key=" + encodeURIComponent(key));
+      if (res.status === 403) {
+        localStorage.removeItem(STORE_KEY);
+        showLock("비밀번호가 맞지 않아요.");
+        return;
+      }
+      var data = await res.json();
+      if (!data || !data.ok) { showLock("불러오지 못했어요."); return; }
+      localStorage.setItem(STORE_KEY, key);
+      lockBox.style.display = "none";
+      panelBox.style.display = "flex";
+      var items = Array.isArray(data.items) ? data.items : [];
+      subBox.textContent = "총 " + items.length + "건";
+      if (!items.length) {
+        listBox.innerHTML = '<div style="text-align:center;color:var(--quiet);font-size:13.5px;padding:32px 0;">아직 들어온 의견이 없어요.</div>';
+        return;
+      }
+      listBox.innerHTML = items.map(function(it){
+        return '<div style="border:1px solid var(--line,rgba(0,0,0,.08));border-radius:14px;padding:11px 12px;background:var(--fill,#f8fafc);">'
+          + '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px;">'
+          + '<span style="display:inline-flex;align-items:center;gap:6px;"><span style="font-size:11.5px;font-weight:700;color:var(--water,#0A8CE6);background:var(--water-soft,rgba(10,140,230,.12));padding:2px 8px;border-radius:999px;">' + esc(it.category || "의견") + '</span><span style="font-size:11.5px;color:var(--quiet);">' + esc(fmtKst(it.createdAt)) + '</span></span>'
+          + '<button type="button" data-del-fb="' + esc(it.id) + '" style="border:0;background:transparent;color:#d93025;font-size:12px;font-weight:600;padding:2px 4px;cursor:pointer;">삭제</button>'
+          + '</div>'
+          + '<div style="font-size:13.5px;line-height:1.45;color:var(--text);white-space:pre-wrap;word-break:break-word;">' + esc(it.message) + '</div>'
+          + '</div>';
+      }).join("");
+      listBox.querySelectorAll("[data-del-fb]").forEach(function(btn){
+        btn.addEventListener("click", async function(){
+          var id = btn.getAttribute("data-del-fb");
+          if (!id || !confirm("이 의견을 삭제할까요?")) return;
+          btn.disabled = true;
+          btn.textContent = "...";
+          try {
+            var r = await fetch(ADMIN_API + "/feedback/delete", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ key: localStorage.getItem(STORE_KEY) || key, id: id })
+            });
+            if (r.ok) loadFeedback(localStorage.getItem(STORE_KEY) || key);
+            else { btn.disabled = false; btn.textContent = "삭제"; }
+          } catch (e) { btn.disabled = false; btn.textContent = "삭제"; }
+        });
+      });
+    } catch (e) {
+      showLock("연결하지 못했어요. 잠시 후 다시 시도해 주세요.");
+    }
+  }
+  function openAdmin() {
+    modal.style.display = "flex";
+    var saved = localStorage.getItem(STORE_KEY) || "";
+    if (saved) loadFeedback(saved);
+    else { keyInput.value = ""; showLock(""); setTimeout(function(){ try { keyInput.focus(); } catch(e){} }, 120); }
+  }
+  function closeAdmin() {
+    modal.style.display = "none";
+    if (location.hash === "#admin") {
+      try { history.replaceState(null, "", location.pathname + location.search); } catch(e){}
+    }
+  }
+  document.getElementById("admin-fb-close").addEventListener("click", closeAdmin);
+  modal.addEventListener("click", function(e){ if (e.target === modal) closeAdmin(); });
+  document.getElementById("admin-fb-unlock").addEventListener("click", function(){
+    var v = (keyInput.value || "").trim();
+    if (!v) { errBox.textContent = "비밀번호를 입력해 주세요."; return; }
+    loadFeedback(v);
+  });
+  keyInput.addEventListener("keydown", function(e){ if (e.key === "Enter") document.getElementById("admin-fb-unlock").click(); });
+  document.getElementById("admin-fb-refresh").addEventListener("click", function(){
+    var saved = localStorage.getItem(STORE_KEY) || "";
+    if (saved) loadFeedback(saved);
+  });
+  document.getElementById("admin-fb-logout").addEventListener("click", function(){
+    localStorage.removeItem(STORE_KEY);
+    keyInput.value = "";
+    showLock("잠금 완료.");
+  });
+
+  // 비밀 제스처: '의견 보내기' 제목 5번 연속 탭
+  var taps = 0, tapTimer = null;
+  if (titleEl) {
+    titleEl.addEventListener("click", function(){
+      taps++;
+      clearTimeout(tapTimer);
+      tapTimer = setTimeout(function(){ taps = 0; }, 1600);
+      if (taps >= 5) { taps = 0; openAdmin(); }
+    });
+  }
+  if (location.hash === "#admin") setTimeout(openAdmin, 180);
+  window.addEventListener("hashchange", function(){ if (location.hash === "#admin") openAdmin(); });
 })();
 </script>
 <script>
