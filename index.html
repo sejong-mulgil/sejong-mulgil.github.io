@@ -1353,6 +1353,10 @@
 
     </section>
     <div class="empty hidden" id="empty-state">아직 즐겨찾기한 수영장이 없어요.<br>수영장을 눌러 ☆ 즐겨찾기를 켜 보세요.</div>
+    <div style="margin:14px 0 12px;padding:12px 14px;border-radius:14px;background:var(--fill);text-align:center;font-size:12px;line-height:1.55;color:var(--quiet);">
+      <div style="font-weight:700;color:var(--text);">신청·결제 전에 공식 원문 공지를 확인해야 합니다</div>
+      <div style="margin-top:2px;">비영리 개인 운영 · 12/24 기준</div>
+    </div>
   </section>
 
   <!-- TAB 2: 일정 (달력) -->
@@ -1451,6 +1455,10 @@
         </div>
       </div>
     </section>
+    <div style="margin:14px 0 12px;padding:12px 14px;border-radius:14px;background:var(--fill);text-align:center;font-size:12px;line-height:1.55;color:var(--quiet);">
+      <div style="font-weight:700;color:var(--text);">신청·결제 전에 공식 원문 공지를 확인해야 합니다</div>
+      <div style="margin-top:2px;">비영리 개인 운영 · 12/24 기준</div>
+    </div>
   </section>
 
   <!-- TAB 3: 설정 -->
@@ -1520,9 +1528,9 @@
       <div id="share-msg" style="font-size:12px;color:var(--water);margin-top:7px;min-height:16px;text-align:center;"></div>
     </section>
 
-    <div style="margin:6px 0 12px;padding:12px 14px;border-radius:14px;background:var(--fill);text-align:center;font-size:12px;line-height:1.55;color:var(--quiet);">
-      <div style="font-weight:700;color:var(--text);">신청·결제 전에 꼭 공식 원문 공지를 확인해야 합니다</div>
-      <div style="margin-top:2px;">개인 운영 비공식 안내 · 공고 12/24 확인</div>
+    <div style="margin:14px 0 12px;padding:12px 14px;border-radius:14px;background:var(--fill);text-align:center;font-size:12px;line-height:1.55;color:var(--quiet);">
+      <div style="font-weight:700;color:var(--text);">신청·결제 전에 공식 원문 공지를 확인해야 합니다</div>
+      <div style="margin-top:2px;">비영리 개인 운영 · 12/24 기준</div>
     </div>
   </section>
   </div>
@@ -2613,7 +2621,18 @@ if ("serviceWorker" in navigator) {
   });
 })();
 </script>
-<script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "ec36e6d3d1254e42881a878cd18d1ebb"}'></script>
+<script>
+(function(){
+  try {
+    if (localStorage.getItem("mulgil_ignore_stats") === "1" || localStorage.getItem("mulgil_admin_key")) return;
+  } catch (e) {}
+  var s = document.createElement("script");
+  s.type = "module";
+  s.src = "https://static.cloudflareinsights.com/beacon.min.js";
+  s.setAttribute("data-cf-beacon", '{"token": "ec36e6d3d1254e42881a878cd18d1ebb"}');
+  document.head.appendChild(s);
+})();
+</script>
 <script>
 (function () {
   var SHARE_URL = "https://sejong-mulgil.github.io/";
@@ -2688,6 +2707,13 @@ if ("serviceWorker" in navigator) {
       <button type="button" id="admin-fb-unlock" style="border:0;background:var(--water,#0A8CE6);color:#fff;font-size:14px;font-weight:700;padding:11px;border-radius:12px;cursor:pointer;">열기</button>
     </div>
     <div id="admin-fb-panel" style="display:none;flex-direction:column;min-height:0;flex:1;">
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:9px 11px;margin-bottom:8px;border-radius:12px;background:var(--fill,#f8fafc);border:1px solid var(--line,rgba(0,0,0,.07));flex-shrink:0;">
+        <div>
+          <div style="font-size:13px;font-weight:700;color:var(--text);">내 기기 통계 제외</div>
+          <div style="font-size:11.5px;color:var(--quiet);margin-top:1px;">켜 두면 이 기기는 방문자에 안 찍혀요</div>
+        </div>
+        <button type="button" id="admin-ignore-stats-sw" class="switch" role="switch" aria-label="내 기기 통계 제외"></button>
+      </div>
       <div style="display:flex;gap:6px;margin-bottom:10px;flex-shrink:0;">
         <button type="button" id="admin-fb-refresh" style="flex:1;border:1px solid var(--water,#0A8CE6);background:var(--water-soft,rgba(10,140,230,.1));color:var(--water,#0A8CE6);font-size:13px;font-weight:700;padding:8px;border-radius:10px;cursor:pointer;">새로고침</button>
         <button type="button" id="admin-fb-logout" style="border:1px solid var(--line,rgba(0,0,0,.12));background:transparent;color:var(--quiet);font-size:13px;font-weight:600;padding:8px 12px;border-radius:10px;cursor:pointer;">잠금</button>
@@ -2708,6 +2734,26 @@ if ("serviceWorker" in navigator) {
   var listBox = document.getElementById("admin-fb-list");
   var subBox = document.getElementById("admin-fb-sub");
   var titleEl = document.getElementById("fb-title");
+  var IGNORE_KEY = "mulgil_ignore_stats";
+  var ignoreSw = document.getElementById("admin-ignore-stats-sw");
+  function syncIgnoreSw() {
+    if (!ignoreSw) return;
+    var on = false;
+    try { on = localStorage.getItem(IGNORE_KEY) === "1"; } catch (e) {}
+    ignoreSw.classList.toggle("on", on);
+    ignoreSw.setAttribute("aria-checked", on ? "true" : "false");
+  }
+  if (ignoreSw) {
+    ignoreSw.addEventListener("click", function(){
+      var next = true;
+      try {
+        next = localStorage.getItem(IGNORE_KEY) !== "1";
+        localStorage.setItem(IGNORE_KEY, next ? "1" : "0");
+      } catch (e) {}
+      syncIgnoreSw();
+    });
+  }
+  syncIgnoreSw();
   if (!modal) return;
 
   function fmtKst(iso) {
@@ -2740,6 +2786,8 @@ if ("serviceWorker" in navigator) {
       var data = await res.json();
       if (!data || !data.ok) { showLock("불러오지 못했어요."); return; }
       localStorage.setItem(STORE_KEY, key);
+      try { if (localStorage.getItem(IGNORE_KEY) === null) localStorage.setItem(IGNORE_KEY, "1"); } catch (e) {}
+      syncIgnoreSw();
       lockBox.style.display = "none";
       panelBox.style.display = "flex";
       var items = Array.isArray(data.items) ? data.items : [];
