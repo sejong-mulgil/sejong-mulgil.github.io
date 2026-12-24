@@ -1490,6 +1490,18 @@
       </div>
     </section>
 
+    <section class="card" id="share-card" style="margin-top:12px;">
+      <div style="margin-bottom:10px;">
+        <h2 style="margin:0;font-size:17px;">공유하기</h2>
+        <div style="font-size:12px;color:var(--quiet);margin-top:2px;">링크 · QR코드로 간편하게 공유</div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <button type="button" id="share-link-btn" style="border:0;border-radius:11px;background:var(--accent);color:#fff;font-size:13.5px;font-weight:700;padding:11px 10px;cursor:pointer;">링크 공유</button>
+        <button type="button" id="share-qr-btn" style="border:1px solid var(--line,rgba(0,0,0,.1));border-radius:11px;background:var(--fill);color:var(--text);font-size:13.5px;font-weight:700;padding:11px 10px;cursor:pointer;">QR코드 보기</button>
+      </div>
+      <div id="share-msg" style="font-size:12px;color:var(--accent);margin-top:7px;min-height:16px;text-align:center;"></div>
+    </section>
+
     <section class="card" id="feedback-card" style="margin-top:12px;">
       <div style="margin-bottom:10px;">
         <h2 style="margin:0;font-size:17px;">의견 보내기</h2>
@@ -1543,6 +1555,16 @@
     <img src="notices/boram_p4.jpg" alt="보람동 복컴 수영장 공고 4쪽">
     <img src="notices/boram_p5.jpg" alt="보람동 복컴 수영장 공고 5쪽">
     <img src="notices/boram_p6.jpg" alt="보람동 복컴 수영장 공고 6쪽">
+  </div>
+</div>
+
+<div class="modal-back hidden" id="qr-modal" role="dialog" aria-modal="true" aria-label="세종 물길 QR코드" style="align-items:center;justify-content:center;padding:20px;box-sizing:border-box;">
+  <div style="width:100%;max-width:300px;background:#fff;border-radius:20px;padding:20px 18px 18px;text-align:center;box-shadow:0 18px 40px rgba(0,0,0,.22);">
+    <div style="font-size:17px;font-weight:800;color:#0A2540;">세종 물길 QR코드</div>
+    <div style="font-size:12.5px;color:#64748b;margin-top:3px;">기본 카메라로 스캔하면 바로 열려요</div>
+    <img src="icons/qr-share.png" alt="세종 물길 QR코드" style="width:220px;height:220px;margin:14px auto 8px;display:block;border-radius:12px;">
+    <div style="font-size:12px;color:#475569;margin-bottom:14px;word-break:break-all;">https://sejong-mulgil.github.io/</div>
+    <button type="button" id="close-qr-modal" style="width:100%;border:0;border-radius:12px;background:#0A2540;color:#fff;font-size:14px;font-weight:700;padding:11px;cursor:pointer;">닫기</button>
   </div>
 </div>
 
@@ -2573,5 +2595,37 @@ if ("serviceWorker" in navigator) {
 })();
 </script>
 <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "ec36e6d3d1254e42881a878cd18d1ebb"}'></script>
+<script>
+(function () {
+  var SHARE_URL = "https://sejong-mulgil.github.io/";
+  var shareBtn = document.getElementById("share-link-btn");
+  var qrBtn = document.getElementById("share-qr-btn");
+  var qrModal = document.getElementById("qr-modal");
+  var qrClose = document.getElementById("close-qr-modal");
+  var shareMsg = document.getElementById("share-msg");
+  function showMsg(t) {
+    if (!shareMsg) return;
+    shareMsg.textContent = t;
+    setTimeout(function () { if (shareMsg.textContent === t) shareMsg.textContent = ""; }, 2600);
+  }
+  if (shareBtn) shareBtn.addEventListener("click", async function () {
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: "세종 물길", text: "세종 공공수영장 6곳 모집·재등록·결제 일정 한눈에 보기", url: SHARE_URL });
+        return;
+      } catch (e) {}
+    }
+    try {
+      await navigator.clipboard.writeText(SHARE_URL);
+      showMsg("주소가 복사됐어요!");
+    } catch (e) {
+      showMsg("주소: " + SHARE_URL);
+    }
+  });
+  if (qrBtn && qrModal) qrBtn.addEventListener("click", function () { qrModal.classList.remove("hidden"); qrModal.style.display = "flex"; });
+  if (qrClose && qrModal) qrClose.addEventListener("click", function () { qrModal.classList.add("hidden"); qrModal.style.display = "none"; });
+  if (qrModal) qrModal.addEventListener("click", function (e) { if (e.target === qrModal) { qrModal.classList.add("hidden"); qrModal.style.display = "none"; } });
+})();
+</script>
 </body>
 </html>
