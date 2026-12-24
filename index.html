@@ -472,6 +472,43 @@
     color: #0b6ef3;
     box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
   }
+  .cal-swipe-view {
+    overflow: hidden;
+    touch-action: pan-y;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  .cal-swipe-track {
+    display: flex;
+    width: 200%;
+    transition: transform .34s cubic-bezier(.22, .82, .2, 1);
+    will-change: transform;
+  }
+  .cal-swipe-track.dragging {
+    transition: none;
+  }
+  .cal-swipe-pane {
+    width: 50%;
+    flex-shrink: 0;
+  }
+  .cal-dots {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+    margin-top: 10px;
+  }
+  .cal-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.14);
+    transition: width .22s ease, background .22s ease;
+  }
+  .cal-dot.active {
+    width: 18px;
+    background: #0b6ef3;
+  }
   .step-row .r { color: var(--quiet); font-size: 13px; text-align: right; }
   .memo {
     background: var(--fill);
@@ -1338,7 +1375,21 @@
       <div class="cal-week">
         <div>일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div>토</div>
       </div>
-      <div class="cal-weeks" id="cal-grid"></div>
+      <div class="cal-swipe-view" id="cal-swipe-view">
+        <div class="cal-swipe-track" id="cal-swipe-track">
+          <div class="cal-swipe-pane">
+            <div class="cal-weeks" id="cal-grid-apply"></div>
+          </div>
+          <div class="cal-swipe-pane">
+            <div class="cal-weeks" id="cal-grid-rereg"></div>
+            <div style="margin-top:8px;font-size:11.5px;color:var(--quiet);line-height:1.45;">보람동 1월분 재등록은 임시휴관 때문에 10/12~10/17에 조기 진행됐어요.</div>
+          </div>
+        </div>
+      </div>
+      <div class="cal-dots" aria-hidden="true">
+        <span class="cal-dot active" data-cal-dot="apply"></span>
+        <span class="cal-dot" data-cal-dot="rereg"></span>
+      </div>
     </section>
 
     <section class="card" id="pool-schedule-card">
@@ -1775,8 +1826,8 @@ function syncLiveStatus() {
   });
 }
 
-function renderCalendar() {
-  const grid = document.getElementById("cal-grid");
+function renderCalPane(gridId, mode) {
+  const grid = document.getElementById(gridId);
   if (!grid) return;
   const today = getTodayKst();
   const isDec2026 = (today.y === 2026 && today.m === 12);
@@ -1809,7 +1860,7 @@ function renderCalendar() {
 
     // Build continuous spanning bars for this week
     const weekSpans = APPLY_SPANS
-      .filter(s => (s.kind || "apply") === currentCalMode && s.end >= wStart && s.start <= wEnd)
+      .filter(s => (s.kind || "apply") === mode && s.end >= wStart && s.start <= wEnd)
       .sort((a, b) => a.start - b.start || (b.end - b.start) - (a.end - a.start));
 
     let barRow = "";
@@ -1836,7 +1887,20 @@ function renderCalendar() {
     html += `<div class="cal-row"><div class="cal-row-days">${dayRow}</div>${barRow ? `<div class="cal-bars">${barRow}</div>` : `<div style="height:8px;"></div>`}</div>`;
   }
   grid.innerHTML = html;
+}
+
+function renderCalendar() {
+  renderCalPane("cal-grid-apply", "apply");
+  renderCalPane("cal-grid-rereg", "rereg");
   syncDynamicBadges();
+}
+
+function setCalMode(mode) {
+  currentCalMode = (mode === "rereg") ? "rereg" : "apply";
+  const track = document.getElementById("cal-swipe-track");
+  if (track) track.style.transform = currentCalMode === "rereg" ? "translateX(-50%)" : "translateX(0%)";
+  document.querySelectorAll("[data-cal-mode]").forEach(b => b.classList.toggle("active", b.dataset.calMode === currentCalMode));
+  document.querySelectorAll("[data-cal-dot]").forEach(d => d.classList.toggle("active", d.dataset.calDot === currentCalMode));
 }
 
 function syncDynamicBadges() {
@@ -2001,7 +2065,7 @@ function switchTab(tab) {
 
 document.addEventListener("touchstart", (e) => {
   if (e.touches.length !== 1) { tabDrag = null; return; }
-  if (e.target.closest(".hero-track, .chips, .modal-back, input, textarea, select")) { tabDrag = null; return; }
+  if (e.target.closest(".hero-track, .chips, .cal-swipe-view, #cal-swipe-view, .modal-back, input, textarea, select")) { tabDrag = null; return; }
   const t = e.touches[0];
   tabDrag = { x: t.clientX, y: t.clientY, axis: null, dx: 0, idx: tabIndex() };
 }, { passive: true });
@@ -2280,12 +2344,54 @@ loadExternalSchedule();
 syncLiveStatus();
 syncUI();
 document.querySelectorAll("[data-cal-mode]").forEach(btn => {
-  btn.addEventListener("click", () => {
-    currentCalMode = btn.dataset.calMode;
-    document.querySelectorAll("[data-cal-mode]").forEach(b => b.classList.toggle("active", b === btn));
-    renderCalendar();
-  });
+  btn.addEventListener("click", () => setCalMode(btn.dataset.calMode));
 });
+
+(function bindCalSwipe() {
+  const view = document.getElementById("cal-swipe-view");
+  const track = document.getElementById("cal-swipe-track");
+  if (!view || !track) return;
+  let startX = 0, startY = 0, dx = 0, locking = null, dragging = false;
+  view.addEventListener("touchstart", e => {
+    if (e.touches.length !== 1) return;
+    e.stopPropagation();
+    startX = e.touches[0].clientX;
+    startY = e.touches[0].clientY;
+    dx = 0; locking = null; dragging = true;
+    track.classList.add("dragging");
+  }, { passive: true });
+  view.addEventListener("touchmove", e => {
+    if (!dragging || e.touches.length !== 1) return;
+    e.stopPropagation();
+    const mx = e.touches[0].clientX - startX;
+    const my = e.touches[0].clientY - startY;
+    if (locking === null) {
+      if (Math.abs(mx) > 8 || Math.abs(my) > 8) locking = Math.abs(mx) > Math.abs(my) ? "x" : "y";
+      else return;
+    }
+    if (locking !== "x") { dragging = false; track.classList.remove("dragging"); setCalMode(currentCalMode); return; }
+    dx = mx;
+    const basePct = currentCalMode === "rereg" ? -50 : 0;
+    const w = view.offsetWidth || 320;
+    let deltaPct = (dx / w) * 50;
+    if ((currentCalMode === "apply" && dx > 0) || (currentCalMode === "rereg" && dx < 0)) deltaPct *= 0.25;
+    track.style.transform = `translateX(${basePct + deltaPct}%)`;
+  }, { passive: true });
+  const endDrag = () => {
+    if (!dragging) return;
+    dragging = false;
+    track.classList.remove("dragging");
+    const w = view.offsetWidth || 320;
+    if (locking === "x" && Math.abs(dx) > Math.min(56, w * 0.18)) {
+      setCalMode(dx < 0 ? "rereg" : "apply");
+    } else {
+      setCalMode(currentCalMode);
+    }
+    dx = 0; locking = null;
+  };
+  view.addEventListener("touchend", endDrag, { passive: true });
+  view.addEventListener("touchcancel", endDrag, { passive: true });
+})();
 
 syncSwitches();
 renderCalendar();
