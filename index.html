@@ -1126,7 +1126,7 @@
 
     <div class="chips" role="tablist" aria-label="필터">
       <button class="chip active" data-filter="all">전체 6</button>
-      <button class="chip" data-filter="urgent">마감 임박 0</button>
+      <button class="chip" data-filter="urgent">접수 중 0</button>
       <button class="chip" data-filter="fav">즐겨찾기 0</button>
     </div>
 
@@ -1819,8 +1819,9 @@ function syncLiveStatus() {
     if (activeRow) {
       const msLeft = e - nowMs;
       const isUrgent = msLeft <= 24 * 3600 * 1000 && msLeft > 0;
+      const isApplyOpen = /재등록|접수/.test(activeRow.dataset.label || "");
       pill.classList.add(isUrgent ? "urgent" : "calm");
-      card.dataset.urgent = isUrgent ? "1" : "0";
+      card.dataset.urgent = isApplyOpen ? "1" : "0";
       pill.innerHTML = `${label} 중<br>~${endTxt}`;
       if (sub) sub.textContent = isUrgent ? `${pick.dataset.label} 마감 임박 · ~${endTxt}` : `${pick.dataset.label} 진행 중 · ~${endTxt}`;
     } else {
@@ -1836,7 +1837,7 @@ function syncLiveStatus() {
   });
   const urgentCount = document.querySelectorAll('.pool-card[data-urgent="1"]').length;
   const urgentChip = document.querySelector('[data-filter="urgent"]');
-  if (urgentChip) urgentChip.textContent = `마감 임박 ${urgentCount}`;
+  if (urgentChip) urgentChip.textContent = `접수 중 ${urgentCount}`;
   // Hero slides: sync label/title from live cards
   const heroUpdates = [
     ["boram", "보람동 복컴 수영장"],
