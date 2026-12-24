@@ -1492,7 +1492,7 @@
 
     <section class="card" id="share-card" style="margin-top:12px;">
       <div style="margin-bottom:10px;">
-        <h2 style="margin:0;font-size:17px;">공유하기</h2>
+        <h2 style="margin:0;font-size:17px;">앱 공유하기</h2>
         <div style="font-size:12px;color:var(--quiet);margin-top:2px;">주변 지인에게 링크 · QR로 바로 보내요</div>
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
@@ -1559,12 +1559,15 @@
 </div>
 
 <div class="modal-back hidden" id="qr-modal" role="dialog" aria-modal="true" aria-label="세종 물길 QR코드" style="align-items:center;justify-content:center;padding:20px;box-sizing:border-box;">
-  <div style="width:100%;max-width:300px;background:#fff;border-radius:20px;padding:20px 18px 18px;text-align:center;box-shadow:0 18px 40px rgba(0,0,0,.22);">
-    <div style="font-size:17px;font-weight:800;color:#0A2540;">세종 물길 QR코드</div>
-    <div style="font-size:12.5px;color:#64748b;margin-top:3px;">기본 카메라로 스캔하면 바로 열려요</div>
-    <img src="icons/qr-share.png" alt="세종 물길 QR코드" style="width:220px;height:220px;margin:14px auto 8px;display:block;border-radius:12px;">
-    <div style="font-size:12px;color:#475569;margin-bottom:14px;word-break:break-all;">https://sejong-mulgil.github.io/</div>
-    <button type="button" id="close-qr-modal" style="width:100%;border:0;border-radius:12px;background:#0A2540;color:#fff;font-size:14px;font-weight:700;padding:11px;cursor:pointer;">닫기</button>
+  <div style="width:100%;max-width:300px;background:#fff;border-radius:20px;padding:20px 18px 18px;text-align:center;box-shadow:0 18px 40px rgba(10,140,230,.14);">
+    <div style="font-size:17px;font-weight:800;color:var(--text);">세종 물길 QR코드</div>
+    <div style="font-size:12.5px;color:var(--quiet);margin-top:3px;">기본 카메라로 스캔하면 바로 열려요</div>
+    <img id="qr-modal-img" src="icons/qr-share.png" alt="세종 물길 QR코드" style="width:220px;height:220px;margin:14px auto 8px;display:block;border-radius:12px;-webkit-touch-callout:default;">
+    <div style="font-size:12px;color:var(--quiet);margin-bottom:14px;word-break:break-all;user-select:text;-webkit-user-select:text;">https://sejong-mulgil.github.io/</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      <a id="qr-save-btn" href="icons/qr-share.png" download="sejong-mulgil-qr.png" style="display:flex;align-items:center;justify-content:center;text-decoration:none;border-radius:12px;background:var(--water);color:#fff;font-size:14px;font-weight:700;padding:11px;">QR 저장</a>
+      <button type="button" id="close-qr-modal" style="border:0;border-radius:12px;background:var(--fill);color:var(--text);font-size:14px;font-weight:700;padding:11px;cursor:pointer;">닫기</button>
+    </div>
   </div>
 </div>
 
