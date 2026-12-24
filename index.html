@@ -1974,6 +1974,9 @@ function getBool(key, fb) {
   return v === null ? fb : (v === "1" || v === "true");
 }
 function isFav(id) { return getBool("fav_" + id, false); }
+function isAlarm(id) {
+  return getBool("alarm_" + id, false);
+}
 function getTrack(id) { return localStorage.getItem("track_" + id) || ""; }
 
 function syncUI() {
@@ -2024,7 +2027,7 @@ function syncUI() {
 function syncFavSwitches() {
   const masterOn = getBool("alert_apply_prev", ALERT_DEFAULTS.alert_apply_prev);
   document.querySelectorAll("[data-fav-switch]").forEach(sw => {
-    const on = isFav(sw.dataset.favSwitch);
+    const on = isAlarm(sw.dataset.favSwitch);
     sw.classList.toggle("on", on);
     sw.setAttribute("aria-checked", String(on));
     sw.disabled = !masterOn;
@@ -2055,9 +2058,11 @@ document.querySelectorAll("[data-toggle]").forEach(btn => {
 document.querySelectorAll("[data-fav]").forEach(btn => {
   btn.addEventListener("click", () => {
     const id = btn.dataset.fav;
+    if (localStorage.getItem("alarm_" + id) === null) {
+      localStorage.setItem("alarm_" + id, isFav(id) ? "1" : "0");
+    }
     localStorage.setItem("fav_" + id, isFav(id) ? "0" : "1");
     syncUI();
-    syncPushPoolsIfOn();
   });
 });
 
@@ -2225,7 +2230,7 @@ function urlBase64ToUint8Array(base64String) {
   return out;
 }
 function pushPools() {
-  const picked = PUSH_POOL_IDS.filter(id => isFav(id)).map(id => PUSH_POOL_KEY[id]);
+  const picked = PUSH_POOL_IDS.filter(id => isAlarm(id)).map(id => PUSH_POOL_KEY[id]);
   return picked.length ? picked : PUSH_POOL_IDS.map(id => PUSH_POOL_KEY[id]);
 }
 function subToJson(sub) {
@@ -2312,6 +2317,11 @@ document.querySelectorAll("[data-alert]").forEach(sw => {
     syncSwitches();
     if (k === "alert_apply_prev") {
       if (next) {
+        const anyOn = PUSH_POOL_IDS.some(id => isAlarm(id));
+        if (!anyOn) {
+          PUSH_POOL_IDS.forEach(id => localStorage.setItem("alarm_" + id, "1"));
+          syncFavSwitches();
+        }
         const ok = await enablePush();
         if (!ok) { localStorage.setItem(k, "0"); syncSwitches(); }
       } else {
@@ -2324,8 +2334,8 @@ document.querySelectorAll("[data-alert]").forEach(sw => {
 document.querySelectorAll("[data-fav-switch]").forEach(sw => {
   sw.addEventListener("click", () => {
     const id = sw.dataset.favSwitch;
-    localStorage.setItem("fav_" + id, isFav(id) ? "0" : "1");
-    syncUI();
+    localStorage.setItem("alarm_" + id, isAlarm(id) ? "0" : "1");
+    syncFavSwitches();
     syncPushPoolsIfOn();
   });
 });
