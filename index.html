@@ -454,7 +454,24 @@
   .step-row.active .l { color: #1d6bf3; font-weight: 700; }
   .step-row.active .r { color: #1d6bf3; font-weight: 700; }
   .step-row.done .l, .step-row.done .r { color: var(--faint); text-decoration: line-through; }
+  .step-row.done .r::after { content: " · 완료"; text-decoration: none; display: inline-block; font-size: 11px; color: var(--faint); }
   .pill.muted { background: var(--fill); color: var(--faint); }
+  .cal-seg {
+    min-height: 38px;
+    border: none;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--quiet);
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background .15s ease, color .15s ease, box-shadow .15s ease;
+  }
+  .cal-seg.active {
+    background: #fff;
+    color: #0b6ef3;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+  }
   .step-row .r { color: var(--quiet); font-size: 13px; text-align: right; }
   .memo {
     background: var(--fill);
@@ -1070,7 +1087,7 @@
 
     <div class="chips" role="tablist" aria-label="필터">
       <button class="chip active" data-filter="all">전체 6</button>
-      <button class="chip" data-filter="urgent">오늘 접수 2</button>
+      <button class="chip" data-filter="urgent">마감 임박 0</button>
       <button class="chip" data-filter="fav">즐겨찾기</button>
     </div>
 
@@ -1213,7 +1230,7 @@
             <div class="step-row" data-label="당첨자 결제" data-short="당첨자 결제" data-start="2026-12-24T00:00:00+09:00" data-end="2026-12-26T23:59:59+09:00"><span class="l"><span class="dot"></span>당첨자 결제</span><span class="r">12/24 ~ 12/26</span></div>
           </div>
           <div class="memo">12/25 휴관 · 온라인 결제 24~26 (현장 결제 불가)</div>
-          <div class="where"><span class="k">당첨 확인 방법</span>당첨 문자 · <a href="https://www.sj-sporex.co.kr/m05/1/view.asp?BGNO=1000&amp;hno=609">공지사항 당첨자 명단</a></div>
+          <div class="where"><span class="k">당첨 확인 방법</span>당첨 문자 · <a href="https://www.sj-sporex.co.kr/">공식 사이트 공지사항</a></div>
           <div class="track-row" style="justify-content:flex-end;">
             <button class="fav-inline" data-fav="hansol"><svg class="glyph sm" aria-hidden="true"><use href="#glyph-star"></use></svg><span>즐겨찾기</span></button>
           </div>
@@ -1249,7 +1266,7 @@
             <div class="step-row" data-label="당첨자 결제" data-short="당첨자 결제" data-start="2026-12-23T00:00:00+09:00" data-end="2026-12-25T23:59:59+09:00"><span class="l"><span class="dot"></span>당첨자 결제</span><span class="r">12/23 ~ 12/25</span></div>
           </div>
           <div class="memo">당첨 문자 확인 후 결제 · 강습 시간은 JPG 하단 참고</div>
-          <div class="where"><span class="k">당첨 확인 방법</span>당첨 문자</div>
+          <div class="where"><span class="k">당첨 확인 방법</span>당첨 문자 · 미수신 시 <a href="tel:044-868-8707">044-868-8707</a></div>
           <div class="track-row" style="justify-content:flex-end;">
             <button class="fav-inline" data-fav="areum"><svg class="glyph sm" aria-hidden="true"><use href="#glyph-star"></use></svg><span>즐겨찾기</span></button>
           </div>
@@ -1302,9 +1319,13 @@
   <!-- TAB 2: 일정 (달력) -->
   <section class="tab-panel" id="tab-calendar">
     <section class="cal-card">
-      <div class="cal-head" style="padding-bottom:6px;">
+      <div class="cal-head" style="padding-bottom:8px;">
         <div class="cal-title">2026년 12월</div>
-        <span style="font-size:11px;color:var(--quiet);font-weight:600;">강습 접수기간</span>
+        <span style="font-size:11.5px;color:var(--quiet);font-weight:600;">1월 강습 일정</span>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;background:var(--fill);padding:4px;border-radius:12px;gap:4px;margin-bottom:10px;" role="tablist" aria-label="달력 종류">
+        <button type="button" class="cal-seg active" data-cal-mode="apply">신규 접수</button>
+        <button type="button" class="cal-seg" data-cal-mode="rereg">재등록</button>
       </div>
       <div class="cal-legend">
         <span><i class="ldot p-boram"></i>보람</span>
@@ -1366,7 +1387,7 @@
             <div class="ev-pool" style="display:flex;align-items:center;gap:6px;"><i class="ldot p-garak"></i>가락마을 7단지 수영장 · 입주민</div>
             <div class="ev-stage">7단지 입주민 접수 12/21 ~ 12/27</div>
           </div>
-          <span class="ev-badge apply">오늘 접수 중</span>
+          <span class="ev-badge apply">접수 중</span>
         </div>
         <div class="ev-item">
           <div class="ev-left">
@@ -1419,7 +1440,7 @@
 
     <div style="margin:6px 0 12px;padding:12px 14px;border-radius:14px;background:var(--fill);text-align:center;font-size:12px;line-height:1.55;color:var(--quiet);">
       <div style="font-weight:700;color:var(--text);">신청·결제 전에 꼭 공식 원문 공지를 확인해야 합니다</div>
-      <div style="margin-top:2px;">이 화면은 참고용입니다 · 공고 12/24 확인</div>
+      <div style="margin-top:2px;">개인 운영 비공식 안내 · 공고 12/24 확인</div>
     </div>
   </section>
   </div>
@@ -1585,16 +1606,49 @@ const SHORT_LABEL = {
   "결제 마감": "결마"
 };
 
-const APPLY_SPANS = [
-  { start: 18, end: 21, label: "청사", cls: "p-cheongsa" },
-  { start: 19, end: 22, label: "아름", cls: "p-areum" },
-  { start: 21, end: 22, label: "한솔", cls: "p-hansol" },
-  { start: 21, end: 23, label: "보람", cls: "p-boram" },
-  { start: 21, end: 23, label: "장애인형체육센터", cls: "p-bangok" },
-  { start: 24, end: 24, label: "청사 2차", cls: "p-cheongsa" },
-  { start: 21, end: 27, label: "가락 입주민", cls: "p-garak" },
-  { start: 28, end: 31, label: "가락 타단지", cls: "p-garak" }
+let currentCalMode = "apply";
+let APPLY_SPANS = [
+  { start: 10, end: 14, label: "청사 재등록", cls: "p-cheongsa", kind: "rereg" },
+  { start: 10, end: 17, label: "한솔·아름 재등록", cls: "p-hansol", kind: "rereg" },
+  { start: 14, end: 20, label: "장애인형 재등록", cls: "p-bangok", kind: "rereg" },
+  { start: 18, end: 21, label: "청사", cls: "p-cheongsa", kind: "apply" },
+  { start: 19, end: 22, label: "아름", cls: "p-areum", kind: "apply" },
+  { start: 21, end: 22, label: "한솔", cls: "p-hansol", kind: "apply" },
+  { start: 21, end: 23, label: "보람", cls: "p-boram", kind: "apply" },
+  { start: 21, end: 23, label: "장애인형체육센터", cls: "p-bangok", kind: "apply" },
+  { start: 24, end: 24, label: "청사 2차", cls: "p-cheongsa", kind: "apply" },
+  { start: 21, end: 27, label: "가락 입주민", cls: "p-garak", kind: "apply" },
+  { start: 28, end: 31, label: "가락 타단지", cls: "p-garak", kind: "apply" }
 ];
+
+async function loadExternalSchedule() {
+  try {
+    const res = await fetch(`./schedule.json?t=${Date.now()}`, { cache: "no-store" });
+    if (!res.ok) return;
+    const data = await res.json();
+    if (Array.isArray(data.calendarSpans)) {
+      APPLY_SPANS = data.calendarSpans;
+    }
+    if (data.pools && typeof data.pools === "object") {
+      Object.entries(data.pools).forEach(([id, p]) => {
+        const card = document.querySelector(`.pool-card[data-id="${id}"]`);
+        if (!card || !Array.isArray(p.steps)) return;
+        const stepsEl = card.querySelector(".steps");
+        if (!stepsEl) return;
+        stepsEl.innerHTML = p.steps.map(s => {
+          const attrs = s.start && s.end
+            ? ` data-label="${s.label}" data-short="${s.short || s.label}" data-start="${s.start}" data-end="${s.end}"`
+            : "";
+          const cls = s.done ? "step-row done" : "step-row";
+          const dotCls = s.done ? "dot done" : (s.expected ? "dot expected" : "dot");
+          return `<div class="${cls}"${attrs}><span class="l"><span class="${dotCls}"></span>${s.label}</span><span class="r">${s.display}</span></div>`;
+        }).join("");
+      });
+    }
+    syncLiveStatus();
+    renderCalendar();
+  } catch {}
+}
 
 function getTodayKst() {
   const parts = new Intl.DateTimeFormat("en-CA", {
@@ -1755,7 +1809,7 @@ function renderCalendar() {
 
     // Build continuous spanning bars for this week
     const weekSpans = APPLY_SPANS
-      .filter(s => s.end >= wStart && s.start <= wEnd)
+      .filter(s => (s.kind || "apply") === currentCalMode && s.end >= wStart && s.start <= wEnd)
       .sort((a, b) => a.start - b.start || (b.end - b.start) - (a.end - a.start));
 
     let barRow = "";
@@ -2222,8 +2276,17 @@ function updateLiveClock() {
 
 updateLiveClock();
 setInterval(updateLiveClock, 1000);
+loadExternalSchedule();
 syncLiveStatus();
 syncUI();
+document.querySelectorAll("[data-cal-mode]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    currentCalMode = btn.dataset.calMode;
+    document.querySelectorAll("[data-cal-mode]").forEach(b => b.classList.toggle("active", b === btn));
+    renderCalendar();
+  });
+});
+
 syncSwitches();
 renderCalendar();
 switchTab(currentTab);
