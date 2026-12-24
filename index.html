@@ -642,6 +642,7 @@
   }
   .switch.on { background: var(--water); }
   .switch.on::after { transform: translateX(20px); }
+  .switch.on:disabled { background: #CFD9E3; }
   .prompt-cta {
     display: flex;
     align-items: center;
@@ -2023,7 +2024,7 @@ function syncUI() {
 function syncFavSwitches() {
   const masterOn = getBool("alert_apply_prev", ALERT_DEFAULTS.alert_apply_prev);
   document.querySelectorAll("[data-fav-switch]").forEach(sw => {
-    const on = masterOn && isFav(sw.dataset.favSwitch);
+    const on = isFav(sw.dataset.favSwitch);
     sw.classList.toggle("on", on);
     sw.setAttribute("aria-checked", String(on));
     sw.disabled = !masterOn;
