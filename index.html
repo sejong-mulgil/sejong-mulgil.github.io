@@ -1127,7 +1127,7 @@
     <div class="chips" role="tablist" aria-label="필터">
       <button class="chip active" data-filter="all">전체 6</button>
       <button class="chip" data-filter="urgent">마감 임박 0</button>
-      <button class="chip" data-filter="fav">즐겨찾기</button>
+      <button class="chip" data-filter="fav">즐겨찾기 0</button>
     </div>
 
     <div class="section-hint">
@@ -1982,10 +1982,12 @@ function getTrack(id) { return localStorage.getItem("track_" + id) || ""; }
 function syncUI() {
   const cards = document.querySelectorAll(".pool-card");
   let visible = 0;
+  let favCount = 0;
 
   cards.forEach(card => {
     const id = card.dataset.id;
     const fav = isFav(id);
+    if (fav) favCount++;
     const track = getTrack(id);
     const urgent = card.dataset.urgent === "1";
 
@@ -2018,6 +2020,8 @@ function syncUI() {
     }
   });
 
+  const favChip = document.querySelector('.chip[data-filter="fav"]');
+  if (favChip) favChip.textContent = "즐겨찾기 " + favCount;
   document.getElementById("list-count").textContent = visible + "곳";
   document.getElementById("empty-state").classList.toggle("hidden", visible > 0);
   syncFavSwitches();
