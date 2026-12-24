@@ -1040,6 +1040,7 @@
   <symbol id="glyph-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></symbol>
   <symbol id="glyph-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></symbol>
   <symbol id="glyph-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></symbol>
+  <symbol id="glyph-settings" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></symbol>
   <symbol id="glyph-chevron-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></symbol>
   <symbol id="glyph-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></symbol>
   <symbol id="glyph-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
@@ -1489,6 +1490,23 @@
       </div>
     </section>
 
+    <section class="card" id="feedback-card" style="margin-top:12px;">
+      <div style="margin-bottom:10px;">
+        <h2 style="margin:0;font-size:17px;">의견 보내기</h2>
+        <div style="font-size:12px;color:var(--quiet);margin-top:2px;">수영장 추가 · 일정 오류 · 기능 제안</div>
+      </div>
+      <div id="fb-cats" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+        <button type="button" class="fb-cat active" data-cat="수영장 추가" style="border:1px solid var(--accent);background:var(--accent-soft,rgba(26,115,232,.12));color:var(--accent);font-size:12.5px;font-weight:700;padding:6px 11px;border-radius:999px;cursor:pointer;">수영장 추가</button>
+        <button type="button" class="fb-cat" data-cat="일정 오류" style="border:1px solid var(--line,rgba(0,0,0,.1));background:transparent;color:var(--quiet);font-size:12.5px;font-weight:600;padding:6px 11px;border-radius:999px;cursor:pointer;">일정 오류</button>
+        <button type="button" class="fb-cat" data-cat="기능 제안" style="border:1px solid var(--line,rgba(0,0,0,.1));background:transparent;color:var(--quiet);font-size:12.5px;font-weight:600;padding:6px 11px;border-radius:999px;cursor:pointer;">기능 제안</button>
+      </div>
+      <textarea id="fb-input" maxlength="300" rows="3" placeholder="예: 조치원 수영장도 추가해 주세요 / 자유수영 시간 궁금해요" style="width:100%;box-sizing:border-box;border:1px solid var(--line,rgba(0,0,0,.1));border-radius:12px;padding:10px 12px;font-size:13.5px;line-height:1.45;background:var(--fill);color:var(--text);resize:none;outline:none;font-family:inherit;"></textarea>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-top:8px;gap:8px;">
+        <span id="fb-msg" style="font-size:12px;color:var(--quiet);">익명으로 안전하게 전달돼요 · <span id="fb-count">0</span>/300</span>
+        <button type="button" id="fb-send" style="border:0;border-radius:10px;background:var(--accent);color:#fff;font-size:13px;font-weight:700;padding:8px 16px;cursor:pointer;white-space:nowrap;">보내기</button>
+      </div>
+    </section>
+
     <div style="margin:6px 0 12px;padding:12px 14px;border-radius:14px;background:var(--fill);text-align:center;font-size:12px;line-height:1.55;color:var(--quiet);">
       <div style="font-weight:700;color:var(--text);">신청·결제 전에 꼭 공식 원문 공지를 확인해야 합니다</div>
       <div style="margin-top:2px;">개인 운영 비공식 안내 · 공고 12/24 확인</div>
@@ -1531,7 +1549,7 @@
 <nav class="tab-bar" aria-label="하단 메뉴">
   <button class="tab-btn active" data-tab="pools"><svg class="glyph" aria-hidden="true"><use href="#glyph-list"></use></svg>수영장</button>
   <button class="tab-btn" data-tab="calendar"><svg class="glyph" aria-hidden="true"><use href="#glyph-calendar"></use></svg>접수일정</button>
-  <button class="tab-btn" data-tab="settings"><svg class="glyph" aria-hidden="true"><use href="#glyph-bell"></use></svg>알람</button>
+  <button class="tab-btn" data-tab="settings"><svg class="glyph" aria-hidden="true"><use href="#glyph-settings"></use></svg>설정</button>
 </nav>
 
 <script>
@@ -2481,6 +2499,71 @@ if ("serviceWorker" in navigator) {
   if (closeBtn) closeBtn.addEventListener("click", function () {
     banner.classList.add("hidden");
     try { localStorage.setItem("install_banner_dismissed", kstToday()); } catch (e) {}
+  });
+})();
+
+/* ── 관리자에게 의견 보내기 (익명 건의함) ───────────────────── */
+(function () {
+  var cat = "수영장 추가";
+  var btns = document.querySelectorAll(".fb-cat");
+  var input = document.getElementById("fb-input");
+  var countEl = document.getElementById("fb-count");
+  var msgEl = document.getElementById("fb-msg");
+  var sendBtn = document.getElementById("fb-send");
+  if (!input || !sendBtn) return;
+
+  btns.forEach(function (b) {
+    b.addEventListener("click", function () {
+      cat = b.dataset.cat;
+      btns.forEach(function (x) {
+        var on = x === b;
+        x.classList.toggle("active", on);
+        x.style.borderColor = on ? "var(--accent)" : "var(--line,rgba(0,0,0,.1))";
+        x.style.background = on ? "var(--accent-soft,rgba(26,115,232,.12))" : "transparent";
+        x.style.color = on ? "var(--accent)" : "var(--quiet)";
+        x.style.fontWeight = on ? "700" : "600";
+      });
+    });
+  });
+
+  input.addEventListener("input", function () {
+    if (countEl) countEl.textContent = String(input.value.length);
+  });
+
+  sendBtn.addEventListener("click", async function () {
+    var text = (input.value || "").trim();
+    if (text.length < 2) {
+      msgEl.style.color = "#e11d48";
+      msgEl.textContent = "2자 이상 입력해 주세요.";
+      return;
+    }
+    sendBtn.disabled = true;
+    sendBtn.textContent = "보내는 중…";
+    try {
+      var res = await fetch(PUSH_API + "/feedback", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ category: cat, message: text })
+      });
+      if (res.status === 429) {
+        msgEl.style.color = "#e11d48";
+        msgEl.textContent = "잠시 후 다시 보내 주세요 (1분 제한).";
+      } else if (res.ok) {
+        input.value = "";
+        if (countEl) countEl.textContent = "0";
+        msgEl.style.color = "var(--accent)";
+        msgEl.textContent = "소중한 의견 감사합니다! 확인 후 반영할게요.";
+      } else {
+        msgEl.style.color = "#e11d48";
+        msgEl.textContent = "전송에 실패했어요. 잠시 후 다시 시도해 주세요.";
+      }
+    } catch (e) {
+      msgEl.style.color = "#e11d48";
+      msgEl.textContent = "네트워크 오류가 발생했어요.";
+    } finally {
+      sendBtn.disabled = false;
+      sendBtn.textContent = "보내기";
+    }
   });
 })();
 </script>
