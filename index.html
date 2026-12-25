@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0A4C6E">
+<meta name="theme-color" content="#FFFFFF">
 <meta name="description" content="세종특별자치시 공공수영장 강습 일정 안내">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="세종 물길">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=4">
@@ -64,16 +64,27 @@
     padding-bottom: calc(96px + env(safe-area-inset-bottom));
     min-height: 100vh;
   }
-  body::before {
-    content: "";
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 120px;
-    z-index: -1;
-    background: #FFFFFF;
-    pointer-events: none;
+  .top-status-cap {
+    display: none;
+  }
+  @media (display-mode: standalone) {
+    .top-status-cap {
+      display: block;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      width: 100%;
+      height: max(16px, env(safe-area-inset-top, 0px));
+      background-color: #FFFFFF;
+      border: 0;
+      z-index: 10001;
+      pointer-events: none;
+    }
+    .wrap .top-head-wrap {
+      margin-top: max(16px, env(safe-area-inset-top, 0px));
+      padding-top: 18px;
+    }
   }
   a { color: inherit; text-decoration: none; }
   button {
@@ -105,14 +116,14 @@
     padding: 0 16px 24px;
   }
 
-  /* Header: Original pool deck+water photo; white feather ONLY over top stone deck tiles, water stays 100% vivid emerald */
+  /* Header: Exact IMG_1726 / 09:45 original stone deck + emerald water (title sits ABOVE pool coping line) */
   .top-head-wrap {
     position: relative;
-    margin: 0 -16px -22px;
-    padding: calc(env(safe-area-inset-top, 0px) + 28px) 18px 58px;
+    margin: 0 -16px -18px;
+    padding: calc(env(safe-area-inset-top, 0px) + 18px) 18px 54px;
     background:
-      linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(255, 255, 255, 0.42) 12%, rgba(255, 255, 255, 0.0) 22%, rgba(5, 34, 56, 0.28) 36%, rgba(8, 56, 86, 0.12) 52%, rgba(12, 86, 128, 0.0) 66%, rgba(255, 255, 255, 0.0) 76%, rgba(255, 255, 255, 0.72) 90%, #FFFFFF 100%),
-      url("pool-water-light.jpg?v=3") center 46% / cover no-repeat;
+      linear-gradient(180deg, rgba(5, 34, 56, 0.50) 0%, rgba(8, 56, 86, 0.24) 36%, rgba(12, 86, 128, 0.04) 62%, rgba(244, 250, 255, 0.72) 86%, #FFFFFF 100%),
+      url("pool-water-light.jpg?v=3") center 50% / cover no-repeat;
     overflow: hidden;
   }
   .tab-viewport {
@@ -147,9 +158,9 @@
     font-weight: 400;
     letter-spacing: -0.02em;
     margin: 0;
-    line-height: 0.98;
+    line-height: 1.02;
     color: #FFFFFF;
-    text-shadow: 0 2px 12px rgba(4, 28, 46, 0.42);
+    text-shadow: 0 2px 12px rgba(4, 28, 46, 0.46);
   }
   .brand .sub {
     font-size: 10.8px;
@@ -158,7 +169,7 @@
     line-height: 1.25;
     letter-spacing: -0.025em;
     white-space: nowrap;
-    text-shadow: 0 1px 10px rgba(4, 28, 46, 0.42);
+    text-shadow: 0 1px 10px rgba(4, 28, 46, 0.46);
   }
   .hero-glass-strip {
     position: relative;
@@ -1184,6 +1195,7 @@
 </style>
 </head>
 <body>
+<div class="top-status-cap" aria-hidden="true"></div>
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
   <symbol id="glyph-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></symbol>
   <symbol id="glyph-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></symbol>
