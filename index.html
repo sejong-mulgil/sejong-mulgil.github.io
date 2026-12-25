@@ -104,33 +104,44 @@
   .wrap {
     max-width: 720px;
     margin: 0 auto;
-    padding: 18px 16px 24px;
+    padding: 0 16px 24px;
   }
 
-  /* Header */
+  /* Header: Full-bleed edge-to-edge sunlit pool water (no boxy banner) */
+  .top-head-wrap {
+    position: relative;
+    margin: 0 -16px -18px;
+    padding: calc(env(safe-area-inset-top, 0px) + 22px) 18px 54px;
+    background:
+      linear-gradient(180deg, rgba(5, 34, 56, 0.50) 0%, rgba(8, 56, 86, 0.28) 38%, rgba(12, 86, 128, 0.04) 64%, rgba(235, 246, 253, 0.72) 86%, var(--bg, #ECF5FC) 100%),
+      url("pool-water-light.jpg") center 46% / cover no-repeat;
+    overflow: hidden;
+  }
+  .tab-viewport {
+    position: relative;
+    z-index: 2;
+  }
   .top-head {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    margin-top: 2px;
-    margin-bottom: 11.5px;
+    margin: 0;
   }
   .brand {
     display: flex;
     align-items: center;
-    gap: 4px;
+    gap: 6px;
     min-width: 0;
   }
   .brand > div {
-    margin-top: 8px;
+    margin-top: 2px;
   }
   .brand img {
-    width: 48px;
-    height: 48px;
+    width: 46px;
+    height: 46px;
     flex-shrink: 0;
-    position: relative;
-    top: 0.5px;
+    filter: drop-shadow(0 2px 8px rgba(7, 45, 72, 0.22));
   }
   .brand h1 {
     font-family: Jua, Pretendard, system-ui, sans-serif;
@@ -138,15 +149,138 @@
     font-weight: 400;
     letter-spacing: -0.02em;
     margin: 0;
-    line-height: 0.95;
-    color: #0F1E2E;
+    line-height: 0.98;
+    color: #FFFFFF;
+    text-shadow: 0 2px 12px rgba(4, 28, 46, 0.42);
   }
   .brand .sub {
-    font-size: 12px;
-    color: var(--quiet);
-    margin-top: -1px;
+    font-size: 10.8px;
+    color: rgba(255, 255, 255, 0.95);
+    margin-top: 2px;
     line-height: 1.25;
+    letter-spacing: -0.025em;
+    white-space: nowrap;
+    text-shadow: 0 1px 10px rgba(4, 28, 46, 0.42);
   }
+  .hero-glass-strip {
+    margin-top: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    width: 100%;
+    padding: 11px 14px 11px 12px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.84);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.92);
+    box-shadow: 0 8px 22px rgba(7, 45, 72, 0.12);
+    text-align: left;
+    overflow: hidden;
+  }
+  .hgs-viewport {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    height: 24px;
+    position: relative;
+  }
+  .hgs-slide {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity 520ms cubic-bezier(0.22, 1, 0.36, 1), transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: none;
+    text-decoration: none;
+    color: inherit;
+  }
+  .hgs-slide.active {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+  .hgs-pill {
+    flex-shrink: 0;
+    padding: 4px 9px;
+    border-radius: 999px;
+    background: #0284C7;
+    color: #FFFFFF;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+  .hgs-pill.urgent { background: #E11D48; }
+  .hgs-pill.warn { background: #D97706; }
+  .hgs-pill.calm { background: #0284C7; }
+  .hgs-pill.notice { background: #0F172A; }
+  .hgs-text {
+    min-width: 0;
+    font-size: 13px;
+    font-weight: 700;
+    color: #0F172A;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .hgs-text span {
+    font-weight: 500;
+    color: #475569;
+  }
+  .hgs-dots {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+    margin-right: 2px;
+  }
+  .hgs-dot {
+    width: 4.5px;
+    height: 4.5px;
+    border-radius: 50%;
+    background: rgba(15, 23, 42, 0.22);
+    transition: width 260ms ease, background 260ms ease;
+  }
+  .hgs-dot.active {
+    width: 12px;
+    border-radius: 99px;
+    background: #0284C7;
+  }
+  .mg-notice-back {
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    background: rgba(15, 23, 42, 0.44);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .mg-notice-card {
+    width: 100%;
+    max-width: 340px;
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.96);
+    border-radius: 26px;
+    padding: 22px 22px 18px;
+    box-shadow: 0 24px 60px rgba(15, 23, 42, 0.24);
+    text-align: left;
+  }
+  .mg-notice-tag { display: inline-block; font-size: 11px; font-weight: 800; color: #FFFFFF; background: #0F172A; padding: 4px 10px; border-radius: 999px; margin-bottom: 11px; }
+  .mg-notice-title { font-size: 18px; font-weight: 800; letter-spacing: -0.025em; color: #0F172A; line-height: 1.3; }
+  .mg-notice-date { font-size: 11.5px; color: #64748B; margin-top: 4px; margin-bottom: 14px; }
+  .mg-notice-body { font-size: 13.5px; line-height: 1.62; color: #334155; padding: 13px 14px; border-radius: 16px; background: #F1F5F9; }
+  .mg-notice-close { width: 100%; margin-top: 16px; height: 44px; border-radius: 14px; background: #0F172A; color: #FFFFFF; font-size: 14px; font-weight: 700; }
   .refresh-pill {
     display: inline-flex;
     align-items: center;
@@ -1057,74 +1191,36 @@
     <button class="ib-install" id="install-banner-btn" type="button">설치하기</button>
     <button class="ib-close" id="install-banner-close" type="button" aria-label="앱 설치 안내 닫기">×</button>
   </div>
-  <header class="top-head">
-    <div class="brand">
-      <img src="icons/logo-header.png?v=1" alt="세종 물길">
-      <div>
-        <h1>세종 물길</h1>
-        <div class="sub">세종 도심지역 · 2027년 1월 강습 접수</div>
+  <div class="top-head-wrap">
+    <header class="top-head">
+      <div class="brand">
+        <img src="icons/logo-header.png?v=1" alt="세종 물길">
+        <div>
+          <h1>세종 물길</h1>
+          <div class="sub">세종 도심지역 · 2027년 1월 강습 접수</div>
+        </div>
+      </div>
+      <span id="live-clock" class="refresh-pill" style="cursor:default;font-size:11px;padding:0 10px;white-space:nowrap;flex-shrink:0;font-variant-numeric:tabular-nums;">
+        ----.--.-- --:--
+      </span>
+    </header>
+    <div class="hero-glass-strip" id="hgs-strip" role="region" aria-label="실시간 진행 일정">
+      <div class="hgs-viewport" id="hgs-viewport">
+        <a class="hgs-slide active" href="https://www.sj-sporex.co.kr/" target="_blank" rel="noopener">
+          <span class="hgs-pill calm">일정 확인</span>
+          <div class="hgs-text">세종 물길 <span>· 실시간 상태 불러오는 중</span></div>
+        </a>
+      </div>
+      <div class="hgs-dots" id="hgs-dots" aria-hidden="true">
+        <span class="hgs-dot active"></span>
       </div>
     </div>
-    <span id="live-clock" class="refresh-pill" style="cursor:default;font-size:11px;padding:0 10px;white-space:nowrap;flex-shrink:0;font-variant-numeric:tabular-nums;">
-      ----.--.-- --:--
-    </span>
-  </header>
+  </div>
 
   <div class="tab-viewport" id="tab-viewport">
   <div class="tab-track" id="tab-track">
   <!-- TAB 1: 수영장 -->
   <section class="tab-panel" id="tab-pools">
-    <section class="hero-carousel-wrap" aria-label="접수 일정 슬라이드">
-      <div class="hero-track" id="hero-track">
-        <button class="hero-slide" data-hero-jump="boram">
-          <div class="hero-top">
-            <div>
-              <div class="hero-k"><span class="live-dot"></span>오늘(12/23) 신규 접수 마감</div>
-              <div class="hero-title">보람동 복컴 수영장 · 18:00</div>
-            </div>
-            <span class="hero-tag">1 / 3</span>
-          </div>
-          <div class="hero-desc">
-            온라인 통합예약 접수 중<br>
-            눌러서 상세 일정·신청 링크 보기
-          </div>
-        </button>
-
-        <button class="hero-slide calm" data-hero-jump="disabled-sports">
-          <div class="hero-top">
-            <div>
-              <div class="hero-k"><span class="live-dot"></span>오늘(12/23) 추첨 접수 마감</div>
-              <div class="hero-title">장애인형체육센터 · 23:59</div>
-            </div>
-            <span class="hero-tag">2 / 3</span>
-          </div>
-          <div class="hero-desc">
-            온라인 추첨 접수 중 · 내일 13:40 발표<br>
-            눌러서 상세 일정·신청 링크 보기
-          </div>
-        </button>
-
-        <button class="hero-slide warn" data-hero-jump="cheongsa">
-          <div class="hero-top">
-            <div>
-              <div class="hero-k">내일(12/24) 2차 접수 안내 예정</div>
-              <div class="hero-title">정부세종청사 · 10:00</div>
-            </div>
-            <span class="hero-tag">3 / 3</span>
-          </div>
-          <div class="hero-desc">
-            1차 탈락자 대상 잔여 140석 2차 모집 예정<br>
-            눌러서 상세 일정 보기
-          </div>
-        </button>
-      </div>
-      <div class="hero-dots" id="hero-dots" aria-hidden="true">
-        <span class="hero-dot active"></span>
-        <span class="hero-dot"></span>
-        <span class="hero-dot"></span>
-      </div>
-      <div class="hero-foot-meta">옆으로 넘겨 강습 접수 일정 보기 · 실시간 상태 반영</div>
-    </section>
 
     <div class="chips" role="tablist" aria-label="필터">
       <button class="chip active" data-filter="all">전체 6</button>
@@ -1857,6 +1953,60 @@ function syncLiveStatus() {
   const urgentCount = document.querySelectorAll('.pool-card[data-urgent="1"]').length;
   const urgentChip = document.querySelector('[data-filter="urgent"]');
   if (urgentChip) urgentChip.textContent = `접수 중 ${urgentCount}`;
+  // Live frosted-glass ticker pill: auto-synced with every active pool + phase-aware official URL
+  (function renderLiveHeroStrip() {
+    const vp = document.getElementById("hgs-viewport");
+    const dotsWrap = document.getElementById("hgs-dots");
+    const strip = document.getElementById("hgs-strip");
+    if (!vp || !dotsWrap || !strip) return;
+    const shortNames = {
+      boram: "보람동 복컴",
+      hansol: "한솔동 복컴",
+      areum: "아름동 복컴",
+      "disabled-sports": "장애인형체육센터",
+      cheongsa: "정부세종청사",
+      garak: "가락마을 7단지"
+    };
+    const items = [];
+    document.querySelectorAll(".pool-card[data-id]").forEach(card => {
+      const id = card.dataset.id;
+      const active = card.querySelector(".step-row.active");
+      if (!active) return;
+      const rawLabel = active.dataset.label || "";
+      const shortLbl = active.dataset.short || rawLabel;
+      const endMs = Date.parse(active.dataset.end);
+      if (!Number.isFinite(endMs) || endMs < nowMs) return;
+      const isApply = /재등록|접수/.test(rawLabel);
+      const isPay = /결제/.test(rawLabel);
+      const isAnnounce = /발표|추첨/.test(rawLabel);
+      const tone = isApply ? "urgent" : (isPay ? "calm" : (isAnnounce ? "warn" : "calm"));
+      const dayDiff = Math.max(0, Math.floor((endMs - nowMs) / (24 * 3600 * 1000)));
+      const endDate = new Date(endMs);
+      const ep = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(endDate);
+      const eYmd = Number(ep.find(p => p.type === "year").value) * 10000 + Number(ep.find(p => p.type === "month").value) * 100 + Number(ep.find(p => p.type === "day").value);
+      const dTag = (eYmd === today.ymd) ? "D-DAY" : `D-${Math.max(1, dayDiff)}`;
+      const endTxt = fmtKstShort(active.dataset.end);
+      const primaryLink = card.querySelector('.actions a.primary[href^="https://"]')?.getAttribute("href") || "";
+      const mypageLink = card.querySelector('.where a[href^="https://"]')?.getAttribute("href") || "";
+      const href = (isPay && mypageLink) ? mypageLink : (primaryLink || mypageLink || "#");
+      const subText = (eYmd === today.ymd) ? `오늘 ${endTxt.split(" ")[1] || ""} 마감` : `~${endTxt}`;
+      items.push({ endMs, tone, badge: `${shortLbl} ${dTag}`, name: shortNames[id] || card.querySelector(".pool-name")?.textContent || id, subText, href });
+    });
+    items.sort((a, b) => a.endMs - b.endMs);
+    if (!items.length) {
+      items.push({ endMs: Infinity, tone: "calm", badge: "안내", name: "현재 진행 중인 일정 없음", subText: "다음 공고 대기", href: "#pool-list" });
+    }
+    const sig = items.map(it => `${it.badge}|${it.name}|${it.subText}|${it.href}`).join(";;");
+    if (strip.dataset.sig === sig) return;
+    strip.dataset.sig = sig;
+    vp.innerHTML = items.map((it, i) =>
+      `<a class="hgs-slide${i === 0 ? " active" : ""}" href="${it.href}"${it.href.startsWith("https://") ? ' target="_blank" rel="noopener"' : ""}>` +
+      `<span class="hgs-pill ${it.tone}">${it.badge}</span>` +
+      `<div class="hgs-text">${it.name} <span>· ${it.subText}</span></div></a>`
+    ).join("");
+    dotsWrap.innerHTML = items.map((_, i) => `<span class="hgs-dot${i === 0 ? " active" : ""}"></span>`).join("");
+    if (typeof window.__bindHgsTicker === "function") window.__bindHgsTicker();
+  })();
   // Hero slides: sync label/title from live cards
   const heroUpdates = [
     ["boram", "보람동 복컴 수영장"],
@@ -2143,7 +2293,7 @@ function switchTab(tab) {
 
 document.addEventListener("touchstart", (e) => {
   if (e.touches.length !== 1) { tabDrag = null; return; }
-  if (e.target.closest(".hero-track, .chips, .cal-swipe-view, #cal-swipe-view, .modal-back, input, textarea, select")) { tabDrag = null; return; }
+  if (e.target.closest(".hero-track, .hero-glass-strip, .chips, .cal-swipe-view, #cal-swipe-view, .modal-back, .mg-notice-back, input, textarea, select")) { tabDrag = null; return; }
   const t = e.touches[0];
   tabDrag = { x: t.clientX, y: t.clientY, axis: null, dx: 0, idx: tabIndex() };
 }, { passive: true });
@@ -2363,6 +2513,79 @@ document.querySelectorAll("[data-fav-switch]").forEach(sw => {
     syncPushPoolsIfOn();
   });
 });
+
+window.__bindHgsTicker = function bindHgsTicker() {
+  const hgsStrip = document.getElementById("hgs-strip");
+  if (!hgsStrip) return;
+  const hgsSlides = hgsStrip.querySelectorAll(".hgs-slide");
+  const hgsDots = hgsStrip.querySelectorAll(".hgs-dot");
+  if (window.__hgsTimer) { clearInterval(window.__hgsTimer); window.__hgsTimer = null; }
+  let hgsIdx = 0;
+  let hgsSwipeX = null;
+  let hgsSwiped = false;
+  const showHgs = (next, dir = 1) => {
+    const prev = hgsSlides[hgsIdx];
+    const curr = hgsSlides[next];
+    if (!prev || !curr || prev === curr) return;
+    prev.style.transition = "";
+    curr.style.transition = "none";
+    curr.style.transform = `translateX(${dir > 0 ? 28 : -28}px)`;
+    curr.style.opacity = "0";
+    void curr.offsetWidth;
+    prev.classList.remove("active");
+    prev.style.transform = `translateX(${dir > 0 ? -28 : 28}px)`;
+    prev.style.opacity = "0";
+    curr.style.transition = "";
+    curr.style.transform = "";
+    curr.style.opacity = "";
+    curr.classList.add("active");
+    setTimeout(() => { prev.style.transform = ""; prev.style.opacity = ""; }, 540);
+    hgsDots.forEach((d, i) => d.classList.toggle("active", i === next));
+    hgsIdx = next;
+  };
+  const startHgs = () => {
+    if (window.__hgsTimer) clearInterval(window.__hgsTimer);
+    if (hgsSlides.length < 2) return;
+    window.__hgsTimer = setInterval(() => {
+      if (document.hidden) return;
+      showHgs((hgsIdx + 1) % hgsSlides.length, 1);
+    }, 5200);
+  };
+  if (!hgsStrip.dataset.bound) {
+    hgsStrip.dataset.bound = "1";
+    hgsStrip.addEventListener("touchstart", (e) => {
+      if (e.touches.length !== 1) return;
+      hgsSwipeX = e.touches[0].clientX;
+      hgsSwiped = false;
+      if (window.__hgsTimer) clearInterval(window.__hgsTimer);
+    }, { passive: true });
+    hgsStrip.addEventListener("touchend", (e) => {
+      if (hgsSwipeX === null) return;
+      const dx = e.changedTouches[0].clientX - hgsSwipeX;
+      hgsSwipeX = null;
+      const slides = hgsStrip.querySelectorAll(".hgs-slide");
+      if (Math.abs(dx) > 32 && slides.length > 1) {
+        hgsSwiped = true;
+        if (dx < 0) hgsStrip.__show((hgsStrip.__idx + 1) % slides.length, 1);
+        else hgsStrip.__show((hgsStrip.__idx - 1 + slides.length) % slides.length, -1);
+      }
+      if (hgsStrip.__start) hgsStrip.__start();
+    }, { passive: true });
+    hgsStrip.addEventListener("click", (e) => {
+      if (hgsSwiped) { e.preventDefault(); hgsSwiped = false; }
+    });
+    document.addEventListener("click", (e) => {
+      const m = document.getElementById("mg-notice-modal");
+      if (!m) return;
+      if (e.target.closest("#mg-notice-close") || e.target === m) m.classList.add("hidden");
+    });
+  }
+  hgsStrip.__show = (next, dir) => { showHgs(next, dir); hgsStrip.__idx = hgsIdx; };
+  hgsStrip.__start = startHgs;
+  hgsStrip.__idx = hgsIdx;
+  startHgs();
+};
+window.__bindHgsTicker();
 
 const heroTrack = document.getElementById("hero-track");
 const heroDots = document.querySelectorAll("#hero-dots .hero-dot");
@@ -3113,5 +3336,15 @@ document.addEventListener("click", function (e) {
   setTimeout(checkHash, 160);
 })();
 </script>
+<div class="mg-notice-back hidden" id="mg-notice-modal" role="dialog" aria-modal="true" aria-labelledby="mg-notice-title">
+  <div class="mg-notice-card">
+    <span class="mg-notice-tag">공지</span>
+    <div class="mg-notice-title" id="mg-notice-title">안내</div>
+    <div class="mg-notice-date" id="mg-notice-date"></div>
+    <div class="mg-notice-body" id="mg-notice-body"></div>
+    <button class="mg-notice-close" id="mg-notice-close" type="button">확인</button>
+  </div>
+</div>
+
 </body>
 </html>
