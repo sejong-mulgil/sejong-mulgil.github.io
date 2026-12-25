@@ -2026,19 +2026,28 @@ function syncLiveStatus() {
       const subText = (eYmd === today.ymd) ? (endTimePart ? `오늘 ${endTimePart} 마감` : "오늘 마감") : `~${endTxt}`;
       items.push({ endMs, tone, badge: `${shortLbl} ${dTag}`, name: shortNames[id] || card.querySelector(".pool-name")?.textContent || id, subText, href });
     });
-    items.sort((a, b) => a.endMs - b.endMs);
-    if (items.length > 3) items.length = 3;
-    if (!items.length) {
-      items.push({ endMs: Infinity, tone: "calm", badge: "안내", name: "진행 중인 급한 일정 없음", subText: "다음 공고 대기", href: "#pool-list" });
-    }
+    items.length = 0; // 며칠간 상단 알약에 비영리 공지 1개만 고정 노출
+    items.push({
+      endMs: Infinity,
+      tone: "notice",
+      badge: "공지",
+      name: "비영리 앱으로 운영하고 있어요",
+      subText: "",
+      href: "#notice-nonprofit",
+      noticeKey: "nonprofit"
+    });
     const sig = items.map(it => `${it.badge}|${it.name}|${it.subText}|${it.href}`).join(";;");
     if (strip.dataset.sig === sig) return;
     strip.dataset.sig = sig;
-    vp.innerHTML = items.map((it, i) =>
-      `<a class="hgs-slide${i === 0 ? " active" : ""}" href="${it.href}"${it.href.startsWith("https://") ? ' target="_blank" rel="noopener"' : ""} aria-label="${it.badge} ${it.name} ${it.subText} · 눌러서 공식 페이지로 이동" title="눌러서 공식 페이지로 이동">` +
-      `<span class="hgs-pill ${it.tone}">${it.badge}</span>` +
-      `<div class="hgs-text">${it.name} <span>· ${it.subText}</span></div></a>`
-    ).join("");
+    vp.innerHTML = items.map((it, i) => {
+      const subHtml = it.subText ? ` <span>· ${it.subText}</span>` : "";
+      const noticeAttr = it.noticeKey ? ` data-notice="${it.noticeKey}"` : "";
+      const extAttr = (!it.noticeKey && it.href.startsWith("https://")) ? ' target="_blank" rel="noopener"' : "";
+      const ariaTxt = it.subText ? `${it.badge} ${it.name} ${it.subText}` : `${it.badge} ${it.name}`;
+      return `<a class="hgs-slide${i === 0 ? " active" : ""}" href="${it.href}"${noticeAttr}${extAttr} aria-label="${ariaTxt}" title="${it.noticeKey ? "눌러서 안내 보기" : "눌러서 공식 페이지로 이동"}">` +
+        `<span class="hgs-pill ${it.tone}">${it.badge}</span>` +
+        `<div class="hgs-text">${it.name}${subHtml}</div></a>`;
+    }).join("");
     dotsWrap.innerHTML = items.map((_, i) => `<span class="hgs-dot${i === 0 ? " active" : ""}"></span>`).join("");
     dotsWrap.style.display = items.length <= 1 ? "none" : "";
     if (typeof window.__bindHgsTicker === "function") window.__bindHgsTicker();
@@ -2318,10 +2327,19 @@ function placeTrack(idx, animate) {
 
 function switchTab(tab) {
   if (!tabPanels[tab]) return;
+  const prevTab = currentTab;
   currentTab = tab;
   sessionStorage.setItem("mg_tab", tab);
   document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
-  if (tab === "calendar") renderCalendar();
+  if (tab === "calendar") {
+    if (prevTab !== "calendar") {
+      const calTrack = document.getElementById("cal-swipe-track");
+      if (calTrack) calTrack.style.transition = "none";
+      setCalMode("apply");
+      if (calTrack) { void calTrack.offsetWidth; calTrack.style.transition = ""; }
+    }
+    renderCalendar();
+  }
   placeTrack(tabIndex(), true);
   syncTabHeight(true);
   window.scrollTo({ top: 0, behavior: "instant" });
@@ -2616,6 +2634,24 @@ window.__bindHgsTicker = function bindHgsTicker() {
     }, { passive: true });
     hgsStrip.addEventListener("click", (e) => {
       if (hgsSwiped) { e.preventDefault(); hgsSwiped = false; return; }
+      const noticeLink = e.target.closest("a.hgs-slide[data-notice]");
+      if (noticeLink) {
+        e.preventDefault();
+        const m = document.getElementById("mg-notice-modal");
+        if (m) {
+          const t = document.getElementById("mg-notice-title");
+          const d = document.getElementById("mg-notice-date");
+          const b = document.getElementById("mg-notice-body");
+          if (t) t.textContent = "세종 물길 운영 안내";
+          if (d) d.textContent = "2026.12.25 · 비영리 안내";
+          if (b) b.innerHTML =
+            '<p style="margin:0 0 12px;word-break:keep-all;line-height:1.6;">세종시 수영장 접수일을 한눈에 보기 위해 무료로 만든 비영리 앱이며, 광고나 수익 없이 운영하고 있어요.</p>' +
+            '<p style="margin:0 0 12px;word-break:keep-all;line-height:1.6;">최종 접수·결제·환불 기준은 각 수영장 공식 홈페이지를 확인해 주세요.</p>' +
+            '<p style="margin:0;word-break:keep-all;line-height:1.6;">일정 오류나 추가 요청은 [설정 → 의견 보내기]로 편하게 알려 주세요!</p>';
+          m.classList.remove("hidden");
+        }
+        return;
+      }
       if (!e.target.closest("a.hgs-slide")) {
         const activeLink = hgsStrip.querySelector("a.hgs-slide.active");
         if (activeLink) activeLink.click();
