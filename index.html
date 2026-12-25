@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0A4C6E">
+<meta name="theme-color" content="#FFFFFF">
 <meta name="description" content="세종특별자치시 공공수영장 강습 일정 안내">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="세종 물길">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=4">
@@ -70,9 +70,9 @@
     top: 0;
     left: 0;
     right: 0;
-    height: 160px;
+    height: 120px;
     z-index: -1;
-    background: linear-gradient(180deg, #0E4D6E 0%, #7BBAD6 52%, #FFFFFF 100%);
+    background: #FFFFFF;
     pointer-events: none;
   }
   a { color: inherit; text-decoration: none; }
@@ -105,14 +105,14 @@
     padding: 0 16px 24px;
   }
 
-  /* Header: Full-bleed edge-to-edge sunlit pool water (no boxy banner) */
+  /* Header: Full-bleed edge-to-edge sunlit pool water fading seamlessly into white like waves on sand */
   .top-head-wrap {
     position: relative;
     margin: 0 -16px -18px;
-    padding: calc(env(safe-area-inset-top, 0px) + 18px) 18px 54px;
+    padding: calc(env(safe-area-inset-top, 0px) + 28px) 18px 54px;
     background:
-      linear-gradient(180deg, rgba(4, 28, 48, 0.56) 0%, rgba(8, 56, 86, 0.28) 40%, rgba(12, 86, 128, 0.04) 66%, rgba(244, 250, 255, 0.72) 86%, var(--ground, #F4FAFF) 100%),
-      url("pool-water-light.jpg") center 46% / cover no-repeat;
+      linear-gradient(180deg, #FFFFFF 0%, rgba(255, 255, 255, 0.94) 14%, rgba(255, 255, 255, 0.62) 32%, rgba(255, 255, 255, 0.14) 52%, rgba(255, 255, 255, 0.0) 64%, rgba(244, 250, 255, 0.72) 86%, var(--ground, #F4FAFF) 100%),
+      url("pool-water-light.jpg") center 58% / cover no-repeat;
     overflow: hidden;
   }
   .tab-viewport {
@@ -139,7 +139,7 @@
     width: 46px;
     height: 46px;
     flex-shrink: 0;
-    filter: drop-shadow(0 2px 8px rgba(7, 45, 72, 0.22));
+    filter: drop-shadow(0 2px 6px rgba(10, 51, 82, 0.12));
   }
   .brand h1 {
     font-family: Jua, Pretendard, system-ui, sans-serif;
@@ -148,17 +148,17 @@
     letter-spacing: -0.02em;
     margin: 0;
     line-height: 0.98;
-    color: #FFFFFF;
-    text-shadow: 0 2px 12px rgba(4, 28, 46, 0.42);
+    color: #0A3352;
+    text-shadow: 0 1px 10px rgba(255, 255, 255, 0.85);
   }
   .brand .sub {
     font-size: 10.8px;
-    color: rgba(255, 255, 255, 0.95);
+    color: #1F4F73;
     margin-top: 2px;
     line-height: 1.25;
     letter-spacing: -0.025em;
     white-space: nowrap;
-    text-shadow: 0 1px 10px rgba(4, 28, 46, 0.42);
+    text-shadow: 0 1px 8px rgba(255, 255, 255, 0.85);
   }
   .hero-glass-strip {
     position: relative;
