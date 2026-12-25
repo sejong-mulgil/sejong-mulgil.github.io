@@ -2153,7 +2153,7 @@ function syncDynamicBadges() {
     let text = s.doneLabel, cls = "pay";
     if (ymd < s.start) { text = s.preLabel || "접수 예정"; cls = "announce"; }
     else if (ymd === s.end) { text = s.endLabel; cls = "apply"; }
-    else if (ymd > s.start && ymd < s.end) { text = s.ingLabel; cls = "apply"; }
+    else if (ymd >= s.start && ymd < s.end) { text = s.ingLabel; cls = "apply"; }
     el.textContent = text;
     el.className = "ev-badge " + cls;
   });
