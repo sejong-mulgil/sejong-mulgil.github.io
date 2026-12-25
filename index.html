@@ -2015,6 +2015,8 @@ function syncLiveStatus() {
       const endDate = new Date(endMs);
       const ep = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(endDate);
       const eYmd = Number(ep.find(p => p.type === "year").value) * 10000 + Number(ep.find(p => p.type === "month").value) * 100 + Number(ep.find(p => p.type === "day").value);
+      const isUrgentDeadline = (eYmd === today.ymd) || (dayDiff <= 1);
+      if (!isApply && !isUrgentDeadline) return;
       const dTag = (eYmd === today.ymd) ? "D-DAY" : `D-${Math.max(1, dayDiff)}`;
       const endTxt = fmtKstShort(active.dataset.end);
       const primaryLink = card.querySelector('.actions a.primary[href^="https://"]')?.getAttribute("href") || "";
@@ -2025,8 +2027,9 @@ function syncLiveStatus() {
       items.push({ endMs, tone, badge: `${shortLbl} ${dTag}`, name: shortNames[id] || card.querySelector(".pool-name")?.textContent || id, subText, href });
     });
     items.sort((a, b) => a.endMs - b.endMs);
+    if (items.length > 3) items.length = 3;
     if (!items.length) {
-      items.push({ endMs: Infinity, tone: "calm", badge: "안내", name: "현재 진행 중인 일정 없음", subText: "다음 공고 대기", href: "#pool-list" });
+      items.push({ endMs: Infinity, tone: "calm", badge: "안내", name: "진행 중인 급한 일정 없음", subText: "다음 공고 대기", href: "#pool-list" });
     }
     const sig = items.map(it => `${it.badge}|${it.name}|${it.subText}|${it.href}`).join(";;");
     if (strip.dataset.sig === sig) return;
@@ -2037,6 +2040,7 @@ function syncLiveStatus() {
       `<div class="hgs-text">${it.name} <span>· ${it.subText}</span></div></a>`
     ).join("");
     dotsWrap.innerHTML = items.map((_, i) => `<span class="hgs-dot${i === 0 ? " active" : ""}"></span>`).join("");
+    dotsWrap.style.display = items.length <= 1 ? "none" : "";
     if (typeof window.__bindHgsTicker === "function") window.__bindHgsTicker();
   })();
   // Hero slides: sync label/title from live cards
