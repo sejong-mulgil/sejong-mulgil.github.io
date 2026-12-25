@@ -200,7 +200,7 @@
     flex-shrink: 0;
     border-radius: 50%;
     background: #FFFFFF;
-    margin-right: 6px;
+    margin: 0 7px 0 2px;
     vertical-align: middle;
     animation: livePulse 2s ease-in-out infinite;
     box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.25);
@@ -261,6 +261,8 @@
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+    padding: 4px 0 4px 6px;
+    margin: -4px 0 -4px -6px;
     position: relative;
     z-index: 1;
   }
@@ -2367,11 +2369,43 @@ const heroDots = document.querySelectorAll("#hero-dots .hero-dot");
 if (heroTrack) {
   let heroIdx = 0;
   let heroTimer = null;
+  let heroRaf = null;
   let heroPaused = false;
+  let heroAnimating = false;
   const heroSlidesCount = heroDots.length || 3;
   const getHeroStep = () => {
     const first = heroTrack.querySelector(".hero-slide");
     return first ? (first.getBoundingClientRect().width + 10) : (heroTrack.clientWidth || 1);
+  };
+  const cancelHeroAnim = () => {
+    if (heroRaf) { cancelAnimationFrame(heroRaf); heroRaf = null; }
+    if (heroAnimating) {
+      heroAnimating = false;
+      heroTrack.style.scrollSnapType = "";
+    }
+  };
+  const smoothScrollHero = (targetLeft, duration) => {
+    cancelHeroAnim();
+    const startLeft = heroTrack.scrollLeft;
+    const delta = targetLeft - startLeft;
+    if (Math.abs(delta) < 1) return;
+    heroAnimating = true;
+    heroTrack.style.scrollSnapType = "none";
+    const startTime = performance.now();
+    const easeInOutCubic = (t) => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    const step = (now) => {
+      if (!heroAnimating) return;
+      const t = Math.min(1, (now - startTime) / duration);
+      heroTrack.scrollLeft = startLeft + delta * easeInOutCubic(t);
+      if (t < 1) {
+        heroRaf = requestAnimationFrame(step);
+      } else {
+        heroRaf = null;
+        heroAnimating = false;
+        heroTrack.style.scrollSnapType = "";
+      }
+    };
+    heroRaf = requestAnimationFrame(step);
   };
   const stopHeroAuto = () => { if (heroTimer) { clearInterval(heroTimer); heroTimer = null; } };
   const startHeroAuto = () => {
@@ -2380,22 +2414,23 @@ if (heroTrack) {
     heroTimer = setInterval(() => {
       if (heroPaused || document.hidden) return;
       heroIdx = (heroIdx + 1) % heroSlidesCount;
-      heroTrack.scrollTo({ left: heroIdx * getHeroStep(), behavior: "smooth" });
       heroDots.forEach((d, i) => d.classList.toggle("active", i === heroIdx));
-    }, 4000);
+      smoothScrollHero(heroIdx * getHeroStep(), 950);
+    }, 6500);
   };
   heroTrack.addEventListener("scroll", () => {
+    if (heroAnimating) return;
     const step = getHeroStep() || 1;
     const idx = Math.max(0, Math.min(heroSlidesCount - 1, Math.round(heroTrack.scrollLeft / step)));
     heroIdx = idx;
     heroDots.forEach((d, i) => d.classList.toggle("active", i === idx));
   }, { passive: true });
-  heroTrack.addEventListener("touchstart", () => { heroPaused = true; stopHeroAuto(); }, { passive: true });
+  heroTrack.addEventListener("touchstart", () => { heroPaused = true; cancelHeroAnim(); stopHeroAuto(); }, { passive: true });
   heroTrack.addEventListener("touchend", () => { heroPaused = false; startHeroAuto(); }, { passive: true });
   heroTrack.addEventListener("touchcancel", () => { heroPaused = false; startHeroAuto(); }, { passive: true });
   heroTrack.addEventListener("mouseenter", () => { heroPaused = true; });
   heroTrack.addEventListener("mouseleave", () => { heroPaused = false; });
-  document.addEventListener("visibilitychange", () => { if (document.hidden) stopHeroAuto(); else startHeroAuto(); });
+  document.addEventListener("visibilitychange", () => { if (document.hidden) { cancelHeroAnim(); stopHeroAuto(); } else startHeroAuto(); });
   startHeroAuto();
 }
 
