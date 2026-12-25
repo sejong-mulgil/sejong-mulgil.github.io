@@ -2485,7 +2485,10 @@ async function disablePush() {
   try {
     const reg = await navigator.serviceWorker.ready;
     const sub = await reg.pushManager.getSubscription();
-    if (sub) await postPush("/unsubscribe", { endpoint: sub.endpoint });
+    if (sub) {
+      try { await postPush("/unsubscribe", { endpoint: sub.endpoint }); } catch (e) {}
+      try { await sub.unsubscribe(); } catch (e) {}
+    }
   } catch (e) {}
   setPushStatus(PUSH_STATUS_IDLE);
 }
@@ -2510,7 +2513,10 @@ async function syncPushPoolsIfOn() {
   try {
     const reg = await navigator.serviceWorker.ready;
     const sub = await reg.pushManager.getSubscription();
-    if (sub && Notification.permission === "granted") setPushStatus(PUSH_STATUS_ON);
+    if (sub && Notification.permission === "granted") {
+      setPushStatus(PUSH_STATUS_ON);
+      postPush("/subscribe", { subscription: subToJson(sub), enabled: true, pools: pushPools() }).catch(() => {});
+    }
     else { localStorage.setItem("alert_apply_prev", "0"); syncSwitches(); setPushStatus(PUSH_STATUS_IDLE); }
   } catch (e) { setPushStatus(PUSH_STATUS_IDLE); }
 })();

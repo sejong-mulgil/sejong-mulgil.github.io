@@ -1,4 +1,4 @@
-const CACHE_NAME = "sejong-mulgil-v4";
+const CACHE_NAME = "sejong-mulgil-v5";
 const STATIC_ASSETS = [
   "./",
   "./index.html",
