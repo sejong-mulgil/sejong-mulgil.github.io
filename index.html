@@ -2015,7 +2015,7 @@ function syncLiveStatus() {
       const endDate = new Date(endMs);
       const ep = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(endDate);
       const eYmd = Number(ep.find(p => p.type === "year").value) * 10000 + Number(ep.find(p => p.type === "month").value) * 100 + Number(ep.find(p => p.type === "day").value);
-      const isUrgentDeadline = (eYmd === today.ymd) || (dayDiff <= 1);
+      const isUrgentDeadline = isPay && (eYmd === today.ymd);
       if (!isApply && !isUrgentDeadline) return;
       const dTag = (eYmd === today.ymd) ? "D-DAY" : `D-${Math.max(1, dayDiff)}`;
       const endTxt = fmtKstShort(active.dataset.end);
@@ -2024,10 +2024,11 @@ function syncLiveStatus() {
       const href = (isPay && mypageLink) ? mypageLink : (primaryLink || mypageLink || "#");
       const endTimePart = endTxt.split(" ")[1] || "";
       const subText = (eYmd === today.ymd) ? (endTimePart ? `오늘 ${endTimePart} 마감` : "오늘 마감") : `~${endTxt}`;
-      items.push({ endMs, tone, badge: `${shortLbl} ${dTag}`, name: shortNames[id] || card.querySelector(".pool-name")?.textContent || id, subText, href });
+      items.push({ endMs, prio: isApply ? 0 : 1, tone, badge: `${shortLbl} ${dTag}`, name: shortNames[id] || card.querySelector(".pool-name")?.textContent || id, subText, href });
     });
-    items.length = 0; // 며칠간 상단 알약에 비영리 공지 1개만 고정 노출
-    items.push({
+    items.sort((a, b) => (a.prio - b.prio) || (a.endMs - b.endMs));
+    items.splice(2);
+    items.unshift({
       endMs: Infinity,
       tone: "notice",
       badge: "공지",
