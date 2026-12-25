@@ -1092,6 +1092,12 @@
     z-index: 20;
     max-width: 500px;
     margin: 0 auto;
+    transition: opacity 180ms ease, transform 200ms ease;
+  }
+  body.kb-open .tab-bar {
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(20px);
   }
   .tab-btn {
     flex: 1;
@@ -1633,7 +1639,7 @@
         <button type="button" class="fb-cat" data-cat="일정 오류" style="border:1px solid var(--line,rgba(0,0,0,.1));background:transparent;color:var(--quiet);font-size:12.5px;font-weight:600;padding:6px 11px;border-radius:999px;cursor:pointer;">일정 오류</button>
         <button type="button" class="fb-cat" data-cat="기능 제안" style="border:1px solid var(--line,rgba(0,0,0,.1));background:transparent;color:var(--quiet);font-size:12.5px;font-weight:600;padding:6px 11px;border-radius:999px;cursor:pointer;">기능 제안</button>
       </div>
-      <textarea id="fb-input" maxlength="300" rows="3" placeholder="예: 조치원 수영장도 추가해 주세요" style="width:100%;box-sizing:border-box;border:1px solid var(--line,rgba(0,0,0,.1));border-radius:12px;padding:10px 12px;font-size:13.5px;line-height:1.45;background:var(--fill);color:var(--text);resize:none;outline:none;font-family:inherit;"></textarea>
+      <textarea id="fb-input" maxlength="300" rows="3" placeholder="예: 조치원 수영장도 추가해 주세요" style="width:100%;box-sizing:border-box;border:1px solid var(--line,rgba(0,0,0,.1));border-radius:12px;padding:10px 12px;font-size:16px;line-height:1.45;background:var(--fill);color:var(--text);resize:none;outline:none;font-family:inherit;"></textarea>
       <div style="display:flex;align-items:center;justify-content:space-between;margin-top:8px;gap:8px;">
         <span id="fb-msg" style="font-size:12px;color:var(--quiet);">익명으로 안전하게 전달돼요 · <span id="fb-count">0</span>/300</span>
         <button type="button" id="fb-send" style="border:0;border-radius:10px;background:var(--water);color:#fff;font-size:13px;font-weight:700;padding:8px 16px;cursor:pointer;white-space:nowrap;">보내기</button>
@@ -3263,7 +3269,7 @@ if ("serviceWorker" in navigator) {
             + '<button type="button" data-toggle-reply="' + esc(it.id) + '" style="border:1px solid var(--water,#0A8CE6);background:' + (hasReply ? 'transparent' : 'var(--water,#0A8CE6)') + ';color:' + (hasReply ? 'var(--water,#0A8CE6)' : '#fff') + ';font-size:12px;font-weight:700;padding:5px 11px;border-radius:999px;cursor:pointer;">' + (hasReply ? '다시 답장' : '답장 보내기') + '</button>'
             + '</div>'
             + '<div data-reply-box="' + esc(it.id) + '" style="display:none;margin-top:8px;">'
-            + '<textarea data-reply-input="' + esc(it.id) + '" maxlength="300" rows="2" placeholder="알림을 터치하면 예쁜 답변 카드로 열려요" style="width:100%;box-sizing:border-box;border:1px solid var(--line,rgba(0,0,0,.12));border-radius:10px;padding:8px 10px;font-size:12.5px;line-height:1.4;background:#fff;color:var(--text);resize:none;outline:none;font-family:inherit;"></textarea>'
+            + '<textarea data-reply-input="' + esc(it.id) + '" maxlength="300" rows="2" placeholder="알림을 터치하면 예쁜 답변 카드로 열려요" style="width:100%;box-sizing:border-box;border:1px solid var(--line,rgba(0,0,0,.12));border-radius:10px;padding:8px 10px;font-size:16px;line-height:1.4;background:#fff;color:var(--text);resize:none;outline:none;font-family:inherit;"></textarea>'
             + '<div style="display:flex;align-items:center;justify-content:space-between;margin-top:6px;gap:6px;">'
             + '<span data-reply-msg="' + esc(it.id) + '" style="font-size:11.5px;color:var(--quiet);"></span>'
             + '<button type="button" data-send-reply="' + esc(it.id) + '" style="border:0;background:var(--water,#0A8CE6);color:#fff;font-size:12px;font-weight:700;padding:6px 13px;border-radius:10px;cursor:pointer;">전송</button>'
@@ -3480,6 +3486,42 @@ document.addEventListener("click", function (e) {
     <button class="mg-notice-close" id="mg-notice-close" type="button">확인</button>
   </div>
 </div>
+
+<script>
+(() => {
+  let kbTimer = 0;
+  const isTextField = (el) => {
+    if (!el || !el.tagName) return false;
+    const tag = el.tagName.toUpperCase();
+    if (tag === "TEXTAREA") return true;
+    if (tag === "INPUT") {
+      const t = (el.getAttribute("type") || "text").toLowerCase();
+      return ["text", "search", "email", "url", "tel", "password", "number"].includes(t);
+    }
+    return false;
+  };
+  document.addEventListener("focusin", (e) => {
+    if (isTextField(e.target)) {
+      clearTimeout(kbTimer);
+      document.body.classList.add("kb-open");
+    }
+  });
+  document.addEventListener("focusout", () => {
+    clearTimeout(kbTimer);
+    kbTimer = setTimeout(() => {
+      if (!isTextField(document.activeElement)) {
+        document.body.classList.remove("kb-open");
+      }
+    }, 120);
+  });
+  document.addEventListener("touchstart", (e) => {
+    const active = document.activeElement;
+    if (!isTextField(active)) return;
+    if (e.target.closest("textarea, input, select, button, a, label")) return;
+    active.blur();
+  }, { passive: true });
+})();
+</script>
 
 </body>
 </html>
