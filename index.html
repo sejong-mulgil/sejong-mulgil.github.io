@@ -2215,6 +2215,7 @@ function syncUI() {
     if (show) visible++;
 
     card.classList.toggle("is-fav", fav);
+    card.style.order = fav ? "-1" : "";
     card.classList.toggle("open", openId === id);
     const head = card.querySelector("[data-toggle]");
     if (head) head.setAttribute("aria-expanded", String(openId === id));
@@ -2278,11 +2279,44 @@ document.querySelectorAll("[data-toggle]").forEach(btn => {
 document.querySelectorAll("[data-fav]").forEach(btn => {
   btn.addEventListener("click", () => {
     const id = btn.dataset.fav;
+    const cards = Array.from(document.querySelectorAll(".pool-card"));
+    const firstTops = new Map();
+    cards.forEach(c => {
+      if (!c.classList.contains("hidden")) firstTops.set(c, c.getBoundingClientRect().top);
+    });
+
     if (localStorage.getItem("alarm_" + id) === null) {
       localStorage.setItem("alarm_" + id, isFav(id) ? "1" : "0");
     }
     localStorage.setItem("fav_" + id, isFav(id) ? "0" : "1");
     syncUI();
+
+    const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduceMotion) return;
+    cards.forEach(c => {
+      const first = firstTops.get(c);
+      if (first === undefined || c.classList.contains("hidden")) return;
+      const last = c.getBoundingClientRect().top;
+      const dy = first - last;
+      if (Math.abs(dy) < 1) return;
+      c.style.transition = "none";
+      c.style.transform = `translateY(${dy}px)`;
+      if (c.dataset.id === id) c.style.zIndex = "2";
+    });
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        cards.forEach(c => {
+          if (!c.style.transform) return;
+          c.style.transition = "transform 440ms cubic-bezier(0.22, 1, 0.36, 1)";
+          c.style.transform = "translateY(0)";
+          setTimeout(() => {
+            c.style.transition = "";
+            c.style.transform = "";
+            c.style.zIndex = "";
+          }, 460);
+        });
+      });
+    });
   });
 });
 
