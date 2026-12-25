@@ -1203,6 +1203,7 @@
   <symbol id="glyph-settings" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></symbol>
   <symbol id="glyph-chevron-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></symbol>
   <symbol id="glyph-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></symbol>
+  <symbol id="glyph-star-filled" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></symbol>
   <symbol id="glyph-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
   <symbol id="glyph-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></symbol>
 </svg>
@@ -2219,11 +2220,15 @@ function syncUI() {
     card.classList.toggle("open", openId === id);
     const head = card.querySelector("[data-toggle]");
     if (head) head.setAttribute("aria-expanded", String(openId === id));
+    const headStarUse = card.querySelector(".star-mark use");
+    if (headStarUse) headStarUse.setAttribute("href", fav ? "#glyph-star-filled" : "#glyph-star");
 
     const favBtn = card.querySelector("[data-fav]");
     if (favBtn) {
       favBtn.classList.toggle("on", fav);
       favBtn.querySelector("span").textContent = fav ? "즐겨찾기 중" : "즐겨찾기";
+      const favUse = favBtn.querySelector("use");
+      if (favUse) favUse.setAttribute("href", fav ? "#glyph-star-filled" : "#glyph-star");
     }
 
     card.querySelectorAll("[data-track-id]").forEach(tb => {
@@ -2307,13 +2312,13 @@ document.querySelectorAll("[data-fav]").forEach(btn => {
       requestAnimationFrame(() => {
         cards.forEach(c => {
           if (!c.style.transform) return;
-          c.style.transition = "transform 440ms cubic-bezier(0.22, 1, 0.36, 1)";
+          c.style.transition = "transform 780ms cubic-bezier(0.25, 0.9, 0.3, 1)";
           c.style.transform = "translateY(0)";
           setTimeout(() => {
             c.style.transition = "";
             c.style.transform = "";
             c.style.zIndex = "";
-          }, 460);
+          }, 820);
         });
       });
     });
