@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#B8E7FF">
+<meta name="theme-color" content="#0A4C6E">
 <meta name="description" content="세종특별자치시 공공수영장 강습 일정 안내">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="세종 물길">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=4">
@@ -70,11 +70,9 @@
     top: 0;
     left: 0;
     right: 0;
-    height: 290px;
+    height: 160px;
     z-index: -1;
-    background:
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 160' preserveAspectRatio='none'%3E%3Cpath fill='%23FFFFFF' fill-opacity='0.6' d='M0,64 C240,128 480,16 720,72 C960,128 1200,24 1440,68 L1440,160 L0,160 Z'/%3E%3Cpath fill='%23FFFFFF' d='M0,104 C320,152 640,56 960,104 C1180,136 1320,88 1440,98 L1440,160 L0,160 Z'/%3E%3C/svg%3E") bottom / 100% 72px no-repeat,
-      linear-gradient(180deg, #B8E7FF 0%, #D9F2FF 55%, #FFFFFF 100%);
+    background: linear-gradient(180deg, #0E4D6E 0%, #7BBAD6 52%, #FFFFFF 100%);
     pointer-events: none;
   }
   a { color: inherit; text-decoration: none; }
@@ -111,9 +109,9 @@
   .top-head-wrap {
     position: relative;
     margin: 0 -16px -18px;
-    padding: calc(env(safe-area-inset-top, 0px) + 22px) 18px 54px;
+    padding: calc(env(safe-area-inset-top, 0px) + 18px) 18px 54px;
     background:
-      linear-gradient(180deg, rgba(5, 34, 56, 0.50) 0%, rgba(8, 56, 86, 0.28) 38%, rgba(12, 86, 128, 0.04) 64%, rgba(235, 246, 253, 0.72) 86%, var(--bg, #ECF5FC) 100%),
+      linear-gradient(180deg, rgba(4, 28, 48, 0.56) 0%, rgba(8, 56, 86, 0.28) 40%, rgba(12, 86, 128, 0.04) 66%, rgba(244, 250, 255, 0.72) 86%, var(--ground, #F4FAFF) 100%),
       url("pool-water-light.jpg") center 46% / cover no-repeat;
     overflow: hidden;
   }
@@ -163,27 +161,35 @@
     text-shadow: 0 1px 10px rgba(4, 28, 46, 0.42);
   }
   .hero-glass-strip {
+    position: relative;
     margin-top: 16px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
+    gap: 0;
     width: 100%;
-    padding: 11px 14px 11px 12px;
+    min-height: 46px;
+    padding: 0;
     border-radius: 999px;
-    background: rgba(255, 255, 255, 0.84);
+    background: rgba(255, 255, 255, 0.86);
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
-    border: 1px solid rgba(255, 255, 255, 0.92);
+    border: 1px solid rgba(255, 255, 255, 0.94);
     box-shadow: 0 8px 22px rgba(7, 45, 72, 0.12);
     text-align: left;
     overflow: hidden;
+    cursor: pointer;
+    transition: transform 120ms ease, background 120ms ease;
+  }
+  .hero-glass-strip:active {
+    transform: scale(0.985);
+    background: rgba(255, 255, 255, 0.95);
   }
   .hgs-viewport {
     flex: 1;
     min-width: 0;
     overflow: hidden;
-    height: 24px;
+    height: 46px;
     position: relative;
   }
   .hgs-slide {
@@ -193,6 +199,7 @@
     align-items: center;
     gap: 9px;
     min-width: 0;
+    padding: 0 6px 0 12px;
     opacity: 0;
     transform: translateY(10px);
     transition: opacity 520ms cubic-bezier(0.22, 1, 0.36, 1), transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
@@ -238,7 +245,8 @@
     align-items: center;
     gap: 4px;
     flex-shrink: 0;
-    margin-right: 2px;
+    padding: 0 14px 0 4px;
+    pointer-events: none;
   }
   .hgs-dot {
     width: 4.5px;
@@ -246,6 +254,9 @@
     border-radius: 50%;
     background: rgba(15, 23, 42, 0.22);
     transition: width 260ms ease, background 260ms ease;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hgs-slide, .hgs-dot, .hero-glass-strip { transition: none !important; }
   }
   .hgs-dot.active {
     width: 12px;
@@ -1989,7 +2000,8 @@ function syncLiveStatus() {
       const primaryLink = card.querySelector('.actions a.primary[href^="https://"]')?.getAttribute("href") || "";
       const mypageLink = card.querySelector('.where a[href^="https://"]')?.getAttribute("href") || "";
       const href = (isPay && mypageLink) ? mypageLink : (primaryLink || mypageLink || "#");
-      const subText = (eYmd === today.ymd) ? `오늘 ${endTxt.split(" ")[1] || ""} 마감` : `~${endTxt}`;
+      const endTimePart = endTxt.split(" ")[1] || "";
+      const subText = (eYmd === today.ymd) ? (endTimePart ? `오늘 ${endTimePart} 마감` : "오늘 마감") : `~${endTxt}`;
       items.push({ endMs, tone, badge: `${shortLbl} ${dTag}`, name: shortNames[id] || card.querySelector(".pool-name")?.textContent || id, subText, href });
     });
     items.sort((a, b) => a.endMs - b.endMs);
@@ -2000,7 +2012,7 @@ function syncLiveStatus() {
     if (strip.dataset.sig === sig) return;
     strip.dataset.sig = sig;
     vp.innerHTML = items.map((it, i) =>
-      `<a class="hgs-slide${i === 0 ? " active" : ""}" href="${it.href}"${it.href.startsWith("https://") ? ' target="_blank" rel="noopener"' : ""}>` +
+      `<a class="hgs-slide${i === 0 ? " active" : ""}" href="${it.href}"${it.href.startsWith("https://") ? ' target="_blank" rel="noopener"' : ""} aria-label="${it.badge} ${it.name} ${it.subText} · 눌러서 공식 페이지로 이동" title="눌러서 공식 페이지로 이동">` +
       `<span class="hgs-pill ${it.tone}">${it.badge}</span>` +
       `<div class="hgs-text">${it.name} <span>· ${it.subText}</span></div></a>`
     ).join("");
@@ -2543,13 +2555,14 @@ window.__bindHgsTicker = function bindHgsTicker() {
     hgsDots.forEach((d, i) => d.classList.toggle("active", i === next));
     hgsIdx = next;
   };
+  const hgsReduceMotion = () => window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const startHgs = () => {
     if (window.__hgsTimer) clearInterval(window.__hgsTimer);
-    if (hgsSlides.length < 2) return;
+    if (hgsSlides.length < 2 || hgsReduceMotion()) return;
     window.__hgsTimer = setInterval(() => {
-      if (document.hidden) return;
+      if (document.hidden || hgsReduceMotion()) return;
       showHgs((hgsIdx + 1) % hgsSlides.length, 1);
-    }, 5200);
+    }, 6500);
   };
   if (!hgsStrip.dataset.bound) {
     hgsStrip.dataset.bound = "1";
@@ -2572,7 +2585,11 @@ window.__bindHgsTicker = function bindHgsTicker() {
       if (hgsStrip.__start) hgsStrip.__start();
     }, { passive: true });
     hgsStrip.addEventListener("click", (e) => {
-      if (hgsSwiped) { e.preventDefault(); hgsSwiped = false; }
+      if (hgsSwiped) { e.preventDefault(); hgsSwiped = false; return; }
+      if (!e.target.closest("a.hgs-slide")) {
+        const activeLink = hgsStrip.querySelector("a.hgs-slide.active");
+        if (activeLink) activeLink.click();
+      }
     });
     document.addEventListener("click", (e) => {
       const m = document.getElementById("mg-notice-modal");
