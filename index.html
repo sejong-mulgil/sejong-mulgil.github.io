@@ -2293,35 +2293,46 @@ document.querySelectorAll("[data-fav]").forEach(btn => {
     if (localStorage.getItem("alarm_" + id) === null) {
       localStorage.setItem("alarm_" + id, isFav(id) ? "1" : "0");
     }
-    localStorage.setItem("fav_" + id, isFav(id) ? "0" : "1");
+    const nowFav = !isFav(id);
+    localStorage.setItem("fav_" + id, nowFav ? "1" : "0");
     syncUI();
 
     const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduceMotion) return;
-    cards.forEach(c => {
-      const first = firstTops.get(c);
-      if (first === undefined || c.classList.contains("hidden")) return;
-      const last = c.getBoundingClientRect().top;
-      const dy = first - last;
-      if (Math.abs(dy) < 1) return;
-      c.style.transition = "none";
-      c.style.transform = `translateY(${dy}px)`;
-      if (c.dataset.id === id) c.style.zIndex = "2";
-    });
-    requestAnimationFrame(() => {
+    if (!reduceMotion) {
+      cards.forEach(c => {
+        const first = firstTops.get(c);
+        if (first === undefined || c.classList.contains("hidden")) return;
+        const last = c.getBoundingClientRect().top;
+        const dy = first - last;
+        if (Math.abs(dy) < 1) return;
+        c.style.transition = "none";
+        c.style.transform = `translateY(${dy}px)`;
+        if (c.dataset.id === id) c.style.zIndex = "2";
+      });
       requestAnimationFrame(() => {
-        cards.forEach(c => {
-          if (!c.style.transform) return;
-          c.style.transition = "transform 780ms cubic-bezier(0.25, 0.9, 0.3, 1)";
-          c.style.transform = "translateY(0)";
-          setTimeout(() => {
-            c.style.transition = "";
-            c.style.transform = "";
-            c.style.zIndex = "";
-          }, 820);
+        requestAnimationFrame(() => {
+          cards.forEach(c => {
+            if (!c.style.transform) return;
+            c.style.transition = "transform 780ms cubic-bezier(0.25, 0.9, 0.3, 1)";
+            c.style.transform = "translateY(0)";
+            setTimeout(() => {
+              c.style.transition = "";
+              c.style.transform = "";
+              c.style.zIndex = "";
+            }, 820);
+          });
         });
       });
-    });
+    }
+    if (nowFav) {
+      const targetCard = document.getElementById("card-" + id);
+      const list = document.getElementById("pool-list");
+      const listAbsTop = list ? list.getBoundingClientRect().top + window.scrollY : 0;
+      const desiredY = Math.max(0, listAbsTop - 16);
+      if (targetCard && window.scrollY > desiredY + 20) {
+        window.scrollTo({ top: desiredY, behavior: reduceMotion ? "auto" : "smooth" });
+      }
+    }
   });
 });
 
