@@ -2328,8 +2328,10 @@ document.querySelectorAll("[data-fav]").forEach(btn => {
       const targetCard = document.getElementById("card-" + id);
       const list = document.getElementById("pool-list");
       const listAbsTop = list ? list.getBoundingClientRect().top + window.scrollY : 0;
-      const desiredY = Math.max(0, listAbsTop - 16);
-      if (targetCard && window.scrollY > desiredY + 20) {
+      const cardH = targetCard ? targetCard.getBoundingClientRect().height : 0;
+      const centerOffset = Math.max(16, (window.innerHeight - cardH) / 2);
+      const desiredY = Math.max(0, listAbsTop - centerOffset);
+      if (targetCard && window.scrollY > desiredY + 12) {
         window.scrollTo({ top: desiredY, behavior: reduceMotion ? "auto" : "smooth" });
       }
     }
