@@ -3095,18 +3095,38 @@ if ("serviceWorker" in navigator) {
 </script>
 <script>
 (function () {
-  var SHARE_URL = "https://sejong-mulgil.github.io/";
+  var SHARE_URL = "https://sejong-mulgil.github.io/?ref=share";
   var shareBtn = document.getElementById("share-link-btn");
   var qrBtn = document.getElementById("share-qr-btn");
   var qrModal = document.getElementById("qr-modal");
   var qrClose = document.getElementById("close-qr-modal");
   var shareMsg = document.getElementById("share-msg");
+  function sendShareEvent(type) {
+    try {
+      if (localStorage.getItem("mulgil_ignore_stats") === "1" || localStorage.getItem("mulgil_admin_key")) return;
+    } catch (e) {}
+    try {
+      fetch(PUSH_API + "/share/track", {
+        method: "POST",
+        keepalive: true,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ type: type })
+      }).catch(function () {});
+    } catch (e) {}
+  }
+  try {
+    if (new URLSearchParams(location.search).get("ref") === "share" && !sessionStorage.getItem("mulgil_ref_share_sent")) {
+      sessionStorage.setItem("mulgil_ref_share_sent", "1");
+      sendShareEvent("ref_visit");
+    }
+  } catch (e) {}
   function showMsg(t) {
     if (!shareMsg) return;
     shareMsg.textContent = t;
     setTimeout(function () { if (shareMsg.textContent === t) shareMsg.textContent = ""; }, 2600);
   }
   if (shareBtn) shareBtn.addEventListener("click", async function () {
+    sendShareEvent("link");
     if (navigator.share) {
       try {
         await navigator.share({ title: "세종 물길", text: "세종 공공수영장 6곳 모집·재등록·결제 일정 한눈에 보기", url: SHARE_URL });
@@ -3120,12 +3140,13 @@ if ("serviceWorker" in navigator) {
       showMsg("주소: " + SHARE_URL);
     }
   });
-  if (qrBtn && qrModal) qrBtn.addEventListener("click", function () { qrModal.classList.remove("hidden"); qrModal.style.display = "flex"; });
+  if (qrBtn && qrModal) qrBtn.addEventListener("click", function () { sendShareEvent("qr"); qrModal.classList.remove("hidden"); qrModal.style.display = "flex"; });
   if (qrClose && qrModal) qrClose.addEventListener("click", function () { qrModal.classList.add("hidden"); qrModal.style.display = "none"; });
   if (qrModal) qrModal.addEventListener("click", function (e) { if (e.target === qrModal) { qrModal.classList.add("hidden"); qrModal.style.display = "none"; } });
   var qrSave = document.getElementById("qr-save-btn");
   var qrImg = document.getElementById("qr-modal-img");
   if (qrSave && qrImg) qrSave.addEventListener("click", async function () {
+    sendShareEvent("qr_save");
     try {
       var c = document.createElement("canvas");
       c.width = qrImg.naturalWidth || 1092;
