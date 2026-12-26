@@ -2399,6 +2399,9 @@ function switchTab(tab) {
     }
     renderCalendar();
   }
+  if (tab === "settings" && prevTab !== "settings") {
+    if (typeof window.resetFeedbackCat === "function") window.resetFeedbackCat();
+  }
   placeTrack(tabIndex(), true);
   syncTabHeight(true);
   window.scrollTo({ top: 0, behavior: "instant" });
@@ -3008,18 +3011,26 @@ if ("serviceWorker" in navigator) {
   };
   if (FB_PLACEHOLDERS[cat]) input.placeholder = FB_PLACEHOLDERS[cat];
 
+  function applyCat(targetCat) {
+    cat = targetCat;
+    if (FB_PLACEHOLDERS[cat]) input.placeholder = FB_PLACEHOLDERS[cat];
+    btns.forEach(function (x) {
+      var on = x.dataset.cat === cat;
+      x.classList.toggle("active", on);
+      x.style.borderColor = on ? "var(--water)" : "var(--line,rgba(0,0,0,.1))";
+      x.style.background = on ? "var(--water-soft)" : "transparent";
+      x.style.color = on ? "var(--water)" : "var(--quiet)";
+      x.style.fontWeight = on ? "700" : "600";
+    });
+  }
+  window.resetFeedbackCat = function () {
+    if (input.value.trim().length > 0) return;
+    applyCat("수영장 추가");
+  };
+
   btns.forEach(function (b) {
     b.addEventListener("click", function () {
-      cat = b.dataset.cat;
-      if (FB_PLACEHOLDERS[cat]) input.placeholder = FB_PLACEHOLDERS[cat];
-      btns.forEach(function (x) {
-        var on = x === b;
-        x.classList.toggle("active", on);
-        x.style.borderColor = on ? "var(--water)" : "var(--line,rgba(0,0,0,.1))";
-        x.style.background = on ? "var(--water-soft)" : "transparent";
-        x.style.color = on ? "var(--water)" : "var(--quiet)";
-        x.style.fontWeight = on ? "700" : "600";
-      });
+      applyCat(b.dataset.cat);
     });
   });
 
