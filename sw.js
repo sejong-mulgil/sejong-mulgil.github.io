@@ -1,4 +1,4 @@
-const CACHE_NAME = "sejong-mulgil-v5";
+const CACHE_NAME = "sejong-mulgil-v6";
 const STATIC_ASSETS = [
   "./",
   "./index.html",
@@ -28,6 +28,7 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
+  // HTML: network-first, keep the latest copy as offline fallback
   if (req.mode === "navigate" || req.headers.get("accept")?.includes("text/html")) {
     event.respondWith(
       fetch(req)
@@ -41,16 +42,39 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
+  // schedule.json: always network-first, stored under one fixed key so ?t= never piles up in Cache Storage
+  if (url.pathname.endsWith("/schedule.json")) {
+    const networkPromise = fetch(req).then((res) => {
+      if (!res.ok) return res;
+      const copy = res.clone();
+      return caches.open(CACHE_NAME)
+        .then((cache) => cache.put("./schedule.json", copy))
+        .then(() => res)
+        .catch(() => res);
+    });
+    event.waitUntil(networkPromise.catch(() => {}));
+    event.respondWith(
+      networkPromise.catch(() =>
+        caches.match("./schedule.json").then((cached) => cached || Response.error())
+      )
+    );
+    return;
+  }
+
+  // Static assets: stale-while-revalidate under a normalized key (query strings like ?v= / ?t= ignored)
+  const cacheKey = url.origin + url.pathname;
+  const networkPromise = fetch(req).then((res) => {
+    if (!res.ok) return res;
+    const copy = res.clone();
+    return caches.open(CACHE_NAME)
+      .then((cache) => cache.put(cacheKey, copy))
+      .then(() => res)
+      .catch(() => res);
+  });
+  event.waitUntil(networkPromise.catch(() => {}));
   event.respondWith(
-    caches.match(req).then((cached) =>
-      cached ||
-      fetch(req).then((res) => {
-        if (res.ok) {
-          const copy = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
-        }
-        return res;
-      })
+    caches.match(cacheKey).then((cached) =>
+      cached || networkPromise.catch(() => Response.error())
     )
   );
 });
