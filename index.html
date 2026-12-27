@@ -1288,6 +1288,7 @@
             <div class="step-row" data-label="추첨·발표" data-short="추첨·발표" data-start="2026-12-24T14:00:00+09:00" data-end="2026-12-24T14:00:00+09:00"><span class="l"><span class="dot"></span>추첨·발표</span><span class="r">12/24 14:00</span></div>
             <div class="step-row" data-label="당첨자 결제" data-short="당첨자 결제" data-start="2026-12-24T14:00:00+09:00" data-end="2026-12-28T18:00:00+09:00"><span class="l"><span class="dot"></span>당첨자 결제</span><span class="r">12/24 14:00 ~ 12/28 18:00</span></div>
           </div>
+          <div class="memo" style="background:#FFF7ED;border:1px solid #FDBA74;color:#9A3412;border-radius:10px;padding:9px 11px;line-height:1.48;margin-bottom:8px;"><strong style="display:block;font-size:12.5px;margin-bottom:2px;">무료 시범운영 · 12/28(월)~12/31(목)</strong>공사 조기 종료 · 자유수영 무료 (1부 09:00~11:50 / 2부 14:00~16:50)<br>부별 150명 현장 선착순 · 1월 정식 재개장 · <a href="https://www.sjfmc.or.kr/boram/sub05_01/cop/bbs/BBSMSTR_000000000013/selectBoardArticle.do?nttId=13388" style="color:#C2410C;text-decoration:underline;font-weight:700;">공지 원문</a></div>
           <div class="memo">소득공제용·일반용 나눠서 결제</div>
           <div class="where"><span class="k">당첨 확인 방법</span>당첨 문자 · <a href="https://onestop.sjfmc.or.kr/mypage/llist/index">마이페이지 수강신청현황</a></div>
           <div class="track-row" style="justify-content:flex-end;">
@@ -2044,6 +2045,16 @@ function syncLiveStatus() {
       href: "#notice-nonprofit",
       noticeKey: "nonprofit"
     });
+    if (today.ymd <= 20261231) {
+      items.unshift({
+        endMs: Date.parse("2026-12-31T23:59:59+09:00"),
+        tone: "warn",
+        badge: "무료",
+        name: "보람수영장 시범운영",
+        subText: "12/28~31",
+        href: "https://www.sjfmc.or.kr/boram/sub05_01/cop/bbs/BBSMSTR_000000000013/selectBoardArticle.do?nttId=13388"
+      });
+    }
     const sig = items.map(it => `${it.badge}|${it.name}|${it.subText}|${it.href}`).join(";;");
     if (strip.dataset.sig === sig) return;
     strip.dataset.sig = sig;
