@@ -3106,7 +3106,7 @@ if ("serviceWorker" in navigator) {
 </script>
 <script>
 (function () {
-  var SHARE_URL = "https://sejong-mulgil.github.io/?ref=share";
+  var SHARE_URL = "https://sejong-mulgil.github.io/";
   var shareBtn = document.getElementById("share-link-btn");
   var qrBtn = document.getElementById("share-qr-btn");
   var qrModal = document.getElementById("qr-modal");
@@ -3140,7 +3140,7 @@ if ("serviceWorker" in navigator) {
     sendShareEvent("link");
     if (navigator.share) {
       try {
-        await navigator.share({ title: "세종 물길", text: "세종 공공수영장 6곳 모집·재등록·결제 일정 한눈에 보기", url: SHARE_URL });
+        await navigator.share({ url: SHARE_URL });
         return;
       } catch (e) {}
     }
