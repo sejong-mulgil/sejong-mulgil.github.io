@@ -2051,7 +2051,8 @@ function syncLiveStatus() {
         badge: "소식",
         name: "보람수영장 무료 시범운영",
         subText: "12/28~31",
-        href: "https://www.sjfmc.or.kr/boram/sub05_01/cop/bbs/BBSMSTR_000000000013/selectBoardArticle.do?nttId=13388"
+        href: "#news-boram-free",
+        noticeKey: "boram-free"
       });
     }
     const sig = items.map(it => `${it.badge}|${it.name}|${it.subText}|${it.href}`).join(";;");
@@ -2754,16 +2755,35 @@ window.__bindHgsTicker = function bindHgsTicker() {
       const noticeLink = e.target.closest("a.hgs-slide[data-notice]");
       if (noticeLink) {
         e.preventDefault();
+        const nk = noticeLink.dataset.notice;
         const m = document.getElementById("mg-notice-modal");
         if (m) {
+          const tag = m.querySelector(".mg-notice-tag");
           const t = document.getElementById("mg-notice-title");
           const d = document.getElementById("mg-notice-date");
           const b = document.getElementById("mg-notice-body");
-          if (t) t.textContent = "세종 물길 운영 안내";
-          if (d) d.textContent = "2026.12.25 · 비영리 안내";
-          if (b) b.innerHTML =
-            '<p style="margin:0 0 12px;word-break:keep-all;line-height:1.58;">세종시 수영장 접수일을 한눈에 보기 위해 무료로 만든 비영리 앱이며, 광고나 수익 없이 운영하고 있어요.</p>' +
-            '<p style="margin:0;word-break:keep-all;line-height:1.58;">일정 오류나 추가 요청은<br>[설정 → 의견 보내기]로 편하게 알려 주세요!</p>';
+          if (nk === "boram-free") {
+            if (tag) tag.textContent = "소식";
+            if (t) t.textContent = "무료 자유수영 시범운영";
+            if (d) d.textContent = "2026. 12. 24 · 보람수영장";
+            if (b) b.innerHTML =
+              '<div style="display:grid;grid-template-columns:56px 1fr;row-gap:7px;column-gap:10px;text-align:left;font-size:13.5px;line-height:1.45;word-break:keep-all;">' +
+              '<span style="color:#64748B;font-weight:600;">기간</span><span style="font-weight:700;color:#0F172A;">12/28(월) ~ 12/31(목)</span>' +
+              '<span style="color:#64748B;font-weight:600;">1부</span><span style="font-weight:700;color:#0F172A;">09:00 ~ 11:50</span>' +
+              '<span style="color:#64748B;font-weight:600;">2부</span><span style="font-weight:700;color:#0F172A;">14:00 ~ 16:50</span>' +
+              '<span style="color:#64748B;font-weight:600;">입장</span><span style="font-weight:700;color:#0F172A;">부별 150명 현장 선착순</span>' +
+              '<span style="color:#64748B;font-weight:600;">재개장</span><span style="font-weight:700;color:#0F172A;">2027년 1월 정식 재개장</span>' +
+              '</div>' +
+              '<div style="margin-top:12px;font-size:12.5px;color:#475569;line-height:1.5;word-break:keep-all;">환경개선공사 조기 종료로 4일간 무료로 열어요.<br>' +
+              '<a href="https://www.sjfmc.or.kr/boram/sub05_01/cop/bbs/BBSMSTR_000000000013/selectBoardArticle.do?nttId=13388" target="_blank" rel="noopener" style="display:inline-block;margin-top:4px;color:#0284C7;font-weight:700;text-decoration:underline;white-space:nowrap;">공지 원문 보기</a></div>';
+          } else {
+            if (tag) tag.textContent = "공지";
+            if (t) t.textContent = "세종 물길 운영 안내";
+            if (d) d.textContent = "2026.12.25 · 비영리 안내";
+            if (b) b.innerHTML =
+              '<p style="margin:0 0 12px;word-break:keep-all;line-height:1.58;">세종시 수영장 접수일을 한눈에 보기 위해 무료로 만든 비영리 앱이며, 광고나 수익 없이 운영하고 있어요.</p>' +
+              '<p style="margin:0;word-break:keep-all;line-height:1.58;">일정 오류나 추가 요청은<br>[설정 → 의견 보내기]로 편하게 알려 주세요!</p>';
+          }
           m.classList.remove("hidden");
         }
         return;
