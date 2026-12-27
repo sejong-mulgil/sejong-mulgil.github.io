@@ -2023,8 +2023,7 @@ function syncLiveStatus() {
       const endDate = new Date(endMs);
       const ep = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(endDate);
       const eYmd = Number(ep.find(p => p.type === "year").value) * 10000 + Number(ep.find(p => p.type === "month").value) * 100 + Number(ep.find(p => p.type === "day").value);
-      const isUrgentDeadline = isPay && (eYmd === today.ymd);
-      if (!isApply && !isUrgentDeadline) return;
+      if (!isApply) return;
       const dTag = (eYmd === today.ymd) ? "D-DAY" : `D-${Math.max(1, dayDiff)}`;
       const endTxt = fmtKstShort(active.dataset.end);
       const primaryLink = card.querySelector('.actions a.primary[href^="https://"]')?.getAttribute("href") || "";
@@ -2048,7 +2047,7 @@ function syncLiveStatus() {
     if (today.ymd <= 20261231) {
       items.unshift({
         endMs: Date.parse("2026-12-31T23:59:59+09:00"),
-        tone: "warn",
+        tone: "notice",
         badge: "소식",
         name: "보람수영장 무료 시범운영",
         subText: "12/28~31",
