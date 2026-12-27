@@ -1466,7 +1466,7 @@
         <div class="pool-body">
           <div class="divider"></div>
           <div class="steps">
-            <div class="step-row done"><span class="l"><span class="dot done"></span>재등록</span><span class="r">가장 먼저</span></div>
+            <div class="step-row done"><span class="l"><span class="dot done"></span>재등록</span><span class="r">단지 게시판 참고</span></div>
             <div class="step-row" data-label="입주민 접수" data-short="입주민 접수" data-start="2026-12-21T00:00:00+09:00" data-end="2026-12-27T23:59:59+09:00"><span class="l"><span class="dot"></span>입주민 접수</span><span class="r">12/21 ~ 12/27</span></div>
             <div class="step-row" data-label="타단지 접수" data-short="타단지 접수" data-start="2026-12-28T00:00:00+09:00" data-end="2026-12-31T23:59:59+09:00"><span class="l"><span class="dot"></span>타단지 접수</span><span class="r">12/28 ~ 12/31</span></div>
           </div>
@@ -2288,12 +2288,57 @@ function syncSwitches() {
   syncFavSwitches();
 }
 
+let _cardScrollRaf = 0;
+function cancelCardScroll() {
+  if (_cardScrollRaf) { cancelAnimationFrame(_cardScrollRaf); _cardScrollRaf = 0; }
+}
+window.addEventListener("touchstart", cancelCardScroll, { passive: true });
+window.addEventListener("wheel", cancelCardScroll, { passive: true });
+
+function smoothScrollCardToCenter(card) {
+  if (!card) return;
+  cancelCardScroll();
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      const rect = card.getBoundingClientRect();
+      const vh = window.innerHeight || document.documentElement.clientHeight;
+      const safeTop = 18;
+      const safeBottom = 112; // floating tab bar + iOS safe area margin
+      const usableH = vh - safeTop - safeBottom;
+      let delta;
+      if (rect.height >= usableH) {
+        // Card taller than safe area -> show its top cleanly so title/steps are visible
+        delta = rect.top - safeTop;
+      } else {
+        // Center full card between safeTop and (vh - safeBottom)
+        const targetCenter = safeTop + (usableH / 2);
+        delta = (rect.top + rect.height / 2) - targetCenter;
+      }
+      const maxY = Math.max(0, document.documentElement.scrollHeight - vh);
+      const startY = window.scrollY || window.pageYOffset || 0;
+      const targetY = Math.max(0, Math.min(maxY, startY + delta));
+      if (Math.abs(targetY - startY) < 10) return;
+      const duration = 760;
+      const t0 = performance.now();
+      const easeOut = t => 1 - Math.pow(1 - t, 3);
+      function step(now) {
+        const p = Math.min(1, (now - t0) / duration);
+        window.scrollTo(0, startY + (targetY - startY) * easeOut(p));
+        if (p < 1) _cardScrollRaf = requestAnimationFrame(step);
+        else _cardScrollRaf = 0;
+      }
+      _cardScrollRaf = requestAnimationFrame(step);
+    });
+  });
+}
+
 document.querySelectorAll("[data-toggle]").forEach(btn => {
   btn.addEventListener("click", () => {
     const id = btn.dataset.toggle;
     openId = (openId === id) ? "" : id;
     sessionStorage.setItem("mg_open", openId);
     syncUI();
+    if (openId === id) smoothScrollCardToCenter(document.getElementById("card-" + id));
   });
 });
 
