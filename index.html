@@ -1836,7 +1836,7 @@ function syncLiveStatus() {
       items.push({ endMs: isOpenEnd ? Infinity : endMs, prio: isApply ? 0 : 1, tone, badge: isOpenEnd ? shortLbl : `${shortLbl} ${dTag}`, name: shortNames[id] || card.querySelector(".pool-name")?.textContent || id, subText, href: href || `#card-${id}`, jumpId });
     });
     items.sort((a, b) => (a.prio - b.prio) || (a.endMs - b.endMs));
-    items.splice(2);
+    items.splice(3);
     items.unshift({
       endMs: Infinity,
       tone: "notice",
