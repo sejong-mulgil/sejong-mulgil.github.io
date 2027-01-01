@@ -42,7 +42,7 @@ async function makeFrame(w, dateIso, height) {
   } else {
     const html = await (await fetch("https://raw.githubusercontent.com/sejong-mulgil/sejong-mulgil.github.io/main/index.html?ts=" + Date.now(), { cache: "no-store" })).text();
     const fixed = Date.parse(dateIso);
-    const inject = "<script>(function(){var FIXED=" + fixed + ";var RD=Date;function D(a,b,c,d,e,f,g){if(!(this instanceof D))return new RD(FIXED).toString();if(arguments.length===0)return new RD(FIXED);return new RD(a,b,c,d,e,f,g);}D.now=function(){return FIXED;};D.parse=RD.parse;D.UTC=RD.UTC;D.prototype=RD.prototype;window.Date=D;})();<\/script>";
+    const inject = "<script>(function(){var FIXED=" + fixed + ";var RD=Date;function D(){if(!(this instanceof D))return new RD(FIXED).toString();if(arguments.length===0)return new RD(FIXED);return new RD(...arguments);}D.now=function(){return FIXED;};D.parse=RD.parse;D.UTC=RD.UTC;D.prototype=RD.prototype;window.Date=D;})();<\/script>";
     const docHtml = html.replace("<head>", '<head><base href="https://sejong-mulgil.github.io/">' + inject);
     f.srcdoc = docHtml;
     await new Promise(r => {
