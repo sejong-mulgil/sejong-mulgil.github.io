@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>v15 test harness</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #ffffff; }
+  body { font: 12px/1.4 monospace; }
+  #stage { padding: 8px; }
+  #out { white-space: pre-wrap; word-break: break-all; font-size: 10px; padding: 8px; }
+  iframe { border: 0; display: block; background: #fff; }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<pre id="out">RUNNING</pre>
+<script>
+localStorage.setItem("mulgil_ignore_stats", "1");
+const Q = new URLSearchParams(location.search);
+const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+
+function finish(obj) {
+  window.__REPORT = obj;
+  document.getElementById("out").textContent = "DONE\n" + JSON.stringify(obj);
+  window.__DONE = true;
+  document.title = "DONE";
+}
+
+async function makeFrame(w, dateIso, height) {
+  const stage = document.getElementById("stage");
+  const f = document.createElement("iframe");
+  f.style.cssText = `width:${w}px;height:${height || 880}px;border:0;background:#fff;`;
+  const wrap = document.createElement("div");
+  wrap.style.cssText = `width:${w}px;position:relative;`;
+  wrap.appendChild(f);
+  stage.appendChild(wrap);
+  if (!dateIso) {
+    const loaded = new Promise(r => f.addEventListener("load", r, { once: true }));
+    f.src = "/index.html?test=" + Date.now();
+    await loaded;
+  } else {
+    const html = await (await fetch("/index.html?test=" + Date.now(), { cache: "no-store" })).text();
+    const fixed = Date.parse(dateIso);
+    const inject = "<script>(function(){var FIXED=" + fixed + ";var RD=Date;function D(a,b,c,d,e,f,g){if(!(this instanceof D))return new RD(FIXED).toString();if(arguments.length===0)return new RD(FIXED);return new RD(a,b,c,d,e,f,g);}D.now=function(){return FIXED;};D.parse=RD.parse;D.UTC=RD.UTC;D.prototype=RD.prototype;window.Date=D;})();<\/script>";
+    const docHtml = html.replace("<head>", '<head><base href="https://sejong-mulgil.github.io/">' + inject);
+    f.srcdoc = docHtml;
+    await new Promise(r => {
+      const chk = () => {
+        try { if (f.contentDocument && f.contentDocument.readyState === "complete" && f.contentDocument.getElementById("pool-list")) r(); else setTimeout(chk, 40); } catch (e) { setTimeout(chk, 40); }
+      };
+      chk();
+    });
+  }
+  const win = f.contentWindow, doc = f.contentDocument;
+  await sleep(900);
+  try { await doc.fonts.ready; } catch (e) {}
+  await sleep(450);
+  return { f, win, doc, wrap };
+}
+
+function ellipsisAvail(win, el) {
+  if (el.classList.contains("hgs-text")) return win.hgsTextAvailable(el);
+  if (el.classList.contains("pool-name")) return win.poolNameAvailable(el);
+  const cs = win.getComputedStyle(el);
+  return el.getBoundingClientRect().width - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0);
+}
+
+function scanClips(win, doc) {
+  const out = [];
+  const sel = ".pool-sub, .pool-name, .pill, .ev-stage, .ev-pool, .cbar, .hgs-text, .ib-text, .memo, .where, .step-row .l, .step-row .r, .cal-closure-note, .cal-gap-note, .ev-group-label, .closure-memo, .day-detail-head span, .cal-head span, .brand .sub, .cal-pending, .cal-title, .ev-badge, .section-hint span";
+  doc.querySelectorAll(sel).forEach(el => {
+    if (!el.getClientRects().length) return;
+    if (el.closest(".hidden")) return;
+    const cs = win.getComputedStyle(el);
+    if (cs.visibility === "hidden" || cs.display === "none") return;
+    const rect = el.getBoundingClientRect();
+    if (rect.width < 1) return;
+    const isEllipsis = cs.textOverflow === "ellipsis" && cs.overflowX === "hidden";
+    let over = false, detail = {};
+    if (isEllipsis) {
+      const cw = win.measureContentWidth(el), av = ellipsisAvail(win, el);
+      over = cw + 0.5 > av;
+      detail = { cw: +cw.toFixed(2), av: +av.toFixed(2) };
+    }
+    if (el.scrollWidth > el.clientWidth + 1) over = true;
+    if (over) out.push(Object.assign({ cls: String(el.className), txt: el.textContent.trim().slice(0, 44), sw: el.scrollWidth, c: el.clientWidth }, detail));
+  });
+  return out;
+}
+
+function calState(win, doc, mode) {
+  return {
+    title: doc.querySelector(".cal-title").textContent,
+    cseg: Array.from(doc.querySelectorAll("[data-cal-mode]")).map(b => ({ m: b.dataset.calMode, sel: b.getAttribute("aria-selected"), tab: b.tabIndex, cls: b.className })),
+    applyBars: Array.from(doc.querySelectorAll("#cal-grid-apply .cbar")).map(b => b.textContent).filter(Boolean),
+    reregBars: Array.from(doc.querySelectorAll("#cal-grid-rereg .cbar")).map(b => b.textContent).filter(Boolean),
+    closureNote: doc.getElementById("cal-closure-note").textContent.trim(),
+    closureNoteHidden: doc.getElementById("cal-closure-note").classList.contains("hidden"),
+    gapCalHidden: doc.getElementById("cal-gap-note").classList.contains("hidden"),
+    gapCal: doc.getElementById("cal-gap-note").textContent.trim(),
+    gapListHidden: doc.getElementById("list-gap-note").classList.contains("hidden"),
+    groups: Array.from(doc.querySelectorAll(".ev-group-label")).map(g => g.textContent.trim()),
+    badges: Array.from(doc.querySelectorAll("[data-cal-badge]")).map(b => b.dataset.calBadge + ":" + b.textContent + ":" + b.className.replace("ev-badge ", "")),
+    closureRows: Array.from(doc.querySelectorAll("#closure-list .ev-item")).map(i => i.textContent.replace(/\s+/g, " ").trim()),
+    closureGroupHidden: doc.getElementById("closure-group").classList.contains("hidden"),
+    clips: scanClips(win, doc)
+  };
+}
+
+async function runLayout(w) {
+  const { win, doc } = await makeFrame(w);
+  win.localStorage.setItem("mulgil_ignore_stats", "1");
+  const R = { w };
+  const de = doc.documentElement;
+  R.overflow = [de.scrollWidth, de.clientWidth, doc.body.scrollWidth, doc.body.clientWidth];
+  R.ticker = Array.from(doc.querySelectorAll(".hgs-slide")).map(s => {
+    const t = s.querySelector(".hgs-text");
+    const cw = win.measureContentWidth(t), av = win.hgsTextAvailable(t);
+    return { badge: s.querySelector(".hgs-pill").textContent, txt: t.textContent.trim(), fs: win.getComputedStyle(t).fontSize, cw: +cw.toFixed(2), av: +av.toFixed(2), fit: cw + 0.5 <= av, sw: t.scrollWidth, c: t.clientWidth };
+  });
+  R.clipsCollapsed = scanClips(win, doc);
+  R.meta = {
+    sub: doc.querySelector(".brand .sub").textContent,
+    calSub: doc.querySelector("[data-meta=calSub]").textContent,
+    listSub: doc.querySelector("[data-meta=listSub]").textContent,
+    verified: doc.querySelector("[data-meta=verifiedShort]").textContent,
+    monthLabels: Array.from(doc.querySelectorAll("[data-meta=monthLabel]")).map(e => e.textContent)
+  };
+  R.cards = [];
+  R.cardSizes = {};
+  for (const h of Array.from(doc.querySelectorAll(".pool-head"))) {
+    h.click();
+    await sleep(140);
+    const card = doc.getElementById("card-" + h.dataset.toggle);
+    const clips = scanClips(win, doc);
+    if (h.dataset.toggle === "boram") {
+      const sz = (sel) => { const e = card.querySelector(sel); if (!e) return null; const r = e.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; };
+      R.cardSizes = { fav: sz(".fav-inline"), btn: sz(".btn"), btnPrimary: sz(".btn.primary"), actionBtn: sz(".actions .btn[href^='tel']") };
+    }
+    R.cards.push({
+      id: h.dataset.toggle, open: card.classList.contains("open"), pill: card.querySelector(".pill").textContent, sub: card.querySelector(".pool-sub").textContent,
+      steps: Array.from(card.querySelectorAll(".step-row")).map(r => ({ l: r.querySelector(".l").textContent.trim(), r: r.querySelector(".r").textContent.trim(), cls: r.className, dot: r.querySelector(".dot").className })),
+      memos: Array.from(card.querySelectorAll(".memo")).filter(m => !m.classList.contains("hidden") && m.getClientRects().length).map(m => m.textContent.trim().slice(0, 90)),
+      closureMemo: (() => { const m = card.querySelector("[data-closure-pool]"); return m && !m.classList.contains("hidden") ? m.textContent.trim() : null; })(),
+      clips
+    });
+    h.click();
+    await sleep(70);
+  }
+  R.clipsExpanded = R.cards.flatMap(c => c.clips.map(x => Object.assign({ card: c.id }, x)));
+  R.filters = [];
+  for (const chip of Array.from(doc.querySelectorAll("[data-filter]"))) {
+    chip.click(); await sleep(90);
+    R.filters.push({ f: chip.dataset.filter, sel: chip.getAttribute("aria-selected"), tabindex: chip.tabIndex, visible: Array.from(doc.querySelectorAll(".pool-card")).filter(c => !c.classList.contains("hidden")).length, count: doc.getElementById("list-count").textContent });
+  }
+  doc.querySelector("[data-filter=all]").click(); await sleep(70);
+  // keyboard arrow on filter chips
+  doc.getElementById("chip-all").focus();
+  doc.getElementById("chip-all").dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true, cancelable: true }));
+  await sleep(120);
+  R.filterArrow = { active: doc.activeElement.id, sel: doc.getElementById("chip-urgent").getAttribute("aria-selected"), visible: Array.from(doc.querySelectorAll(".pool-card")).filter(c => !c.classList.contains("hidden")).length };
+  doc.querySelector("[data-filter=all]").click(); await sleep(70);
+
+  doc.querySelector(".tab-btn[data-tab=calendar]").click();
+  await sleep(300);
+  R.calApply = calState(win, doc, "apply");
+  doc.querySelector("[data-cal-mode=rereg]").click();
+  await sleep(350);
+  R.calRereg = calState(win, doc, "rereg");
+  doc.querySelector("[data-cal-mode=apply]").click();
+  await sleep(250);
+  R.listText = doc.getElementById("pool-schedule-card").innerText.replace(/\n+/g, " | ").slice(0, 1100);
+
+  doc.querySelector(".tab-btn[data-tab=settings]").click();
+  await sleep(300);
+  R.tabAria = Array.from(doc.querySelectorAll(".tab-btn")).map(b => ({ t: b.dataset.tab, cur: b.getAttribute("aria-current") }));
+  R.switches = Array.from(doc.querySelectorAll("[role=switch]")).map(s => ({ k: s.id || s.dataset.alert || s.dataset.favSwitch, ck: s.getAttribute("aria-checked"), dis: s.disabled, lbl: s.getAttribute("aria-label") }));
+  R.sizes = {};
+  const sz = (sel) => { const e = doc.querySelector(sel); if (!e) return null; const r = e.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; };
+  [".chip", ".cal-seg", ".tab-btn", "#fb-send", "#share-link-btn", "#share-qr-btn", ".switch", ".fb-cat"].forEach(s => { R.sizes[s] = sz(s); });
+  const before = (sel) => { const e = doc.querySelector(sel); if (!e) return null; const cs = win.getComputedStyle(e, "::before"); return [cs.top, cs.bottom, cs.left, cs.right]; };
+  R.hitBefore = { switch: before(".switch"), fbcat: before(".fb-cat") };
+  R.settingsClips = scanClips(win, doc);
+  R.overflowSettings = [de.scrollWidth, de.clientWidth];
+
+  // QR modal
+  const qrBtn = doc.getElementById("share-qr-btn"); qrBtn.focus(); qrBtn.click();
+  await sleep(500);
+  const qr = doc.getElementById("qr-modal"), qrImg = doc.getElementById("qr-modal-img");
+  const qrA = { open: !qr.classList.contains("hidden"), src: qrImg.getAttribute("src"), nw: qrImg.naturalWidth, active: doc.activeElement.id, role: qr.getAttribute("role"), modal: qr.getAttribute("aria-modal") };
+  doc.getElementById("close-qr-modal").focus();
+  doc.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab", bubbles: true, cancelable: true }));
+  qrA.tabFromLast = doc.activeElement.id;
+  doc.getElementById("qr-save-btn").focus();
+  doc.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab", shiftKey: true, bubbles: true, cancelable: true }));
+  qrA.shiftTabFromFirst = doc.activeElement.id;
+  doc.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+  await sleep(300);
+  qrA.closed = qr.classList.contains("hidden");
+  qrA.focusBack = doc.activeElement.id;
+  qrA.clips = scanClips(win, doc);
+  R.qr = qrA;
+
+  // feedback validation (no network: empty / 1 char only)
+  const inp = doc.getElementById("fb-input"), send = doc.getElementById("fb-send");
+  send.click(); await sleep(120); const st1 = doc.getElementById("fb-status").textContent;
+  inp.value = "a"; inp.dispatchEvent(new Event("input", { bubbles: true }));
+  const cnt = doc.getElementById("fb-count").textContent; send.click(); await sleep(120); const st2 = doc.getElementById("fb-status").textContent;
+  inp.value = ""; inp.dispatchEvent(new Event("input", { bubbles: true }));
+  R.fb = { st1, st2, cnt };
+  R.fbSizes = { send: sz("#fb-send") };
+
+  // notice modal via ticker
+  doc.querySelector(".tab-btn[data-tab=pools]").click();
+  await sleep(300);
+  const nl = doc.querySelector("a.hgs-slide[data-notice=boram-reopen]");
+  nl.focus(); nl.click();
+  await sleep(400);
+  const nm = doc.getElementById("mg-notice-modal");
+  const nA = { open: !nm.classList.contains("hidden"), title: doc.getElementById("mg-notice-title").textContent, date: doc.getElementById("mg-notice-date").textContent, active: doc.activeElement.id, bodyLen: doc.getElementById("mg-notice-body").textContent.length, role: nm.getAttribute("role"), modal: nm.getAttribute("aria-modal"), clips: scanClips(win, doc) };
+  doc.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+  await sleep(300);
+  nA.closed = nm.classList.contains("hidden");
+  nA.focusBack = doc.activeElement === nl ? "ticker-link" : (doc.activeElement.tagName + "." + doc.activeElement.className);
+  R.notice = nA;
+
+  // install guide a11y (open by removing hidden)
+  const ig = doc.getElementById("install-guide");
+  ig.classList.remove("hidden");
+  await sleep(200);
+  const igA = { open: !ig.classList.contains("hidden"), active: doc.activeElement.id };
+  doc.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+  await sleep(250);
+  igA.closed = ig.classList.contains("hidden");
+  R.install = igA;
+
+  R.overflow2 = [de.scrollWidth, de.clientWidth];
+  R.clipsFinal = scanClips(win, doc);
+  return R;
+}
+
+async function runSim(iso) {
+  const { win, doc } = await makeFrame(390, iso);
+  const R = { iso };
+  R.ticker = Array.from(doc.querySelectorAll(".hgs-slide")).map(s => s.querySelector(".hgs-pill").textContent + " | " + s.querySelector(".hgs-text").textContent.trim());
+  R.cards = Array.from(doc.querySelectorAll(".pool-card")).map(c => ({
+    id: c.dataset.id, pill: c.querySelector(".pill").textContent, pillCls: c.querySelector(".pill").className, sub: c.querySelector(".pool-sub").textContent,
+    memos: Array.from(c.querySelectorAll(".memo")).filter(m => !m.classList.contains("hidden")).map(m => m.textContent.trim().slice(0, 70)),
+    steps: Array.from(c.querySelectorAll(".step-row")).map(r => r.querySelector(".l").textContent.trim() + ":" + r.className.replace("step-row", "").trim() + ":" + r.querySelector(".dot").className.replace("dot", "").trim())
+  }));
+  R.listBadges = Array.from(doc.querySelectorAll("[data-cal-badge]")).map(b => b.dataset.calBadge + "=" + b.textContent + "(" + b.className.replace("ev-badge ", "") + ")");
+  R.calTitle = doc.querySelector(".cal-title").textContent;
+  R.calBarsApply = Array.from(doc.querySelectorAll("#cal-grid-apply .cbar")).map(b => b.textContent).filter(Boolean);
+  R.calBarsRereg = Array.from(doc.querySelectorAll("#cal-grid-rereg .cbar")).map(b => b.textContent).filter(Boolean);
+  R.closureNote = doc.getElementById("cal-closure-note").textContent.trim();
+  R.gapCal = doc.getElementById("cal-gap-note").classList.contains("hidden") ? "" : doc.getElementById("cal-gap-note").textContent;
+  R.gapList = doc.getElementById("list-gap-note").classList.contains("hidden") ? "" : doc.getElementById("list-gap-note").textContent;
+  R.closureRows = Array.from(doc.querySelectorAll("#closure-list .ev-item")).map(i => i.textContent.replace(/\s+/g, " ").trim());
+  R.closureMemos = Array.from(doc.querySelectorAll("[data-closure-pool]")).filter(e => !e.classList.contains("hidden")).map(e => e.dataset.closurePool + ": " + e.textContent.trim());
+  R.pending = Array.from(doc.querySelectorAll(".cal-pending")).map(e => e.textContent.replace(/\s+/g, " ").trim());
+  R.urgentChip = doc.querySelector("[data-filter=urgent]").textContent;
+  R.overflow = [doc.documentElement.scrollWidth, doc.documentElement.clientWidth];
+  return R;
+}
+
+async function runShot() {
+  const w = Number(Q.get("w") || 390);
+  const shot = Q.get("shot") || "pools";
+  const dateIso = Q.get("date") || null;
+  const { win, doc } = await makeFrame(w, dateIso, 885);
+  win.localStorage.setItem("mulgil_ignore_stats", "1");
+  const tab = (t) => doc.querySelector(".tab-btn[data-tab=" + t + "]").click();
+  if (shot === "boram-open") { doc.querySelector('[data-toggle="boram"]').click(); await sleep(900); }
+  else if (shot === "cheongsa-open") { doc.querySelector('[data-toggle="cheongsa"]').click(); await sleep(900); }
+  else if (shot === "calendar-apply") { tab("calendar"); await sleep(350); doc.querySelector("[data-cal-mode=apply]").click(); await sleep(200); }
+  else if (shot === "calendar-rereg") { tab("calendar"); await sleep(350); doc.querySelector("[data-cal-mode=rereg]").click(); await sleep(350); }
+  else if (shot === "calendar-list") { tab("calendar"); await sleep(400); win.scrollTo(0, doc.getElementById("pool-schedule-card").offsetTop - 8); await sleep(150); }
+  else if (shot === "calendar-closure-list") { tab("calendar"); await sleep(400); win.scrollTo(0, doc.getElementById("closure-group").offsetTop - 250); await sleep(150); }
+  else if (shot === "settings") { tab("settings"); await sleep(400); }
+  else if (shot === "notice-boram-reopen") { doc.querySelector('a.hgs-slide[data-notice="boram-reopen"]').click(); await sleep(400); }
+  else if (shot === "notice-cheongsa-power") { doc.querySelector('a.hgs-slide[data-notice="cheongsa-power"]').click(); await sleep(400); }
+  else if (shot === "notice-nonprofit") { doc.querySelector('a.hgs-slide[data-notice="nonprofit"]').click(); await sleep(400); }
+  else if (shot === "qr") { tab("settings"); await sleep(350); doc.getElementById("share-qr-btn").click(); await sleep(500); }
+  else if (shot.startsWith("ticker-")) {
+    const idx = Number(shot.split("-")[1] || 0);
+    await sleep(200);
+    doc.getElementById("hgs-strip").__show(idx, 1);
+    await sleep(650);
+  }
+  else if (shot === "pools-375-top") { /* default */ }
+  document.getElementById("stage").scrollIntoView();
+  window.__READY = true;
+  document.getElementById("out").textContent = "READY";
+  document.title = "READY";
+}
+
+(async () => {
+  try {
+    const mode = Q.get("mode") || "layout";
+    if (mode === "layout") finish(await runLayout(Number(Q.get("w") || 390)));
+    else if (mode === "sim") {
+      const cases = (Q.get("cases") || "").split(",").filter(Boolean);
+      const out = [];
+      for (const c of cases) out.push(await runSim(c));
+      finish(out);
+    } else if (mode === "shot") await runShot();
+  } catch (e) {
+    finish({ error: String(e && e.stack || e) });
+  }
+})();
+</script>
+</body>
+</html>
