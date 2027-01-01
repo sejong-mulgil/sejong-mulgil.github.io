@@ -1,12 +1,12 @@
 {
   "version": 1,
-  "updatedAt": "2027-01-01T10:35:00+09:00",
+  "updatedAt": "2027-01-01T15:10:00+09:00",
   "verifiedDate": "2027-01-01",
   "targetMonth": "2027년 2월 강습",
   "calendarMonth": "2027-01",
   "calendarSpans": [
-    {"start": 1, "end": 5, "label": "보람 추가모집", "cls": "p-boram", "kind": "apply"},
-    {"start": 1, "end": 31, "label": "장애인형 추가모집", "cls": "p-bangok", "kind": "apply"},
+    {"start": 1, "end": 5, "label": "보람 1월 추가모집", "cls": "p-boram", "kind": "apply"},
+    {"start": 1, "end": 31, "label": "장애인형 1월 추가모집", "cls": "p-bangok", "kind": "apply"},
     {"start": 10, "end": 14, "label": "청사 재등록", "cls": "p-cheongsa", "kind": "rereg"},
     {"start": 16, "end": 18, "label": "청사 1차 신규", "cls": "p-cheongsa", "kind": "apply"},
     {"start": 23, "end": 25, "label": "청사 2차 신규", "cls": "p-cheongsa", "kind": "apply"},
@@ -17,7 +17,7 @@
     "boram": {
       "name": "보람동 복컴 수영장",
       "steps": [
-        {"label": "추가모집", "short": "추가모집", "sub": "추가모집(현장 선착순) · ~1/5 17:00", "start": "2026-12-30T08:00:00+09:00", "end": "2027-01-05T17:00:00+09:00", "display": "12/30 08:00 ~ 1/5 17:00"},
+        {"label": "1월 추가모집", "short": "1월 추가모집", "sub": "1월 추가모집(현장 선착순) · ~1/5 17:00", "start": "2026-12-30T08:00:00+09:00", "end": "2027-01-05T17:00:00+09:00", "display": "12/30 08:00 ~ 1/5 17:00"},
         {"label": "2월 재등록", "short": "2월 재등록", "display": "미정 (공고 전)", "pending": true, "expected": true},
         {"label": "2월 신규 접수", "short": "2월 신규 접수", "display": "미정 (공고 전)", "pending": true, "expected": true}
       ]
@@ -25,7 +25,7 @@
     "disabled-sports": {
       "name": "장애인형국민체육센터",
       "steps": [
-        {"label": "추가모집", "short": "추가모집", "sub": "추가모집(현장 선착순) · 12/29(화)~", "start": "2026-12-29T06:00:00+09:00", "end": "2027-01-31T20:00:00+09:00", "display": "12/29(화)~", "openEnd": true},
+        {"label": "1월 추가모집", "short": "1월 추가모집", "sub": "1월 추가모집(현장 선착순) · 12/29(화)~", "start": "2026-12-29T06:00:00+09:00", "end": "2027-01-31T20:00:00+09:00", "display": "12/29(화)~", "openEnd": true},
         {"label": "2월 재등록", "short": "2월 재등록", "display": "미정 (공고 전)", "pending": true, "expected": true},
         {"label": "2월 신규 접수", "short": "2월 신규 접수", "display": "미정 (공고 전)", "pending": true, "expected": true}
       ]
