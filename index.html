@@ -2008,13 +2008,39 @@ function renderCalPane(gridId, mode) {
   for (let d = 1; d <= totalDays; d++) cells.push(d);
   while (cells.length % 7 !== 0) cells.push(null);
 
-  let html = "";
+  // 주(7칸)별 날짜 범위를 먼저 구해 두고, 각 스팬의 라벨을 어느 주에 표시할지 정한다.
+  const weeks = [];
   for (let w = 0; w < cells.length; w += 7) {
     const week = cells.slice(w, w + 7);
     const validDays = week.filter(Boolean);
-    const wStart = validDays[0];
-    const wEnd = validDays[validDays.length - 1];
+    weeks.push({ week, wStart: validDays[0], wEnd: validDays[validDays.length - 1] });
+  }
 
+  // 라벨 표시 주 선택 규칙:
+  // - 기본은 스팬이 시작하는 주.
+  // - 시작 주 구간이 1칸뿐(예: 토요일 하루)이고 뒤에 2칸 이상 이어지는 구간이 있으면,
+  //   `청사 1…`처럼 잘리지 않도록 그 첫 2칸 이상 구간에 라벨을 표시한다.
+  const labelWeek = new Map();
+  if (view.showSpans) {
+    APPLY_SPANS.forEach(s => {
+      if ((s.kind || "apply") !== mode) return;
+      const segs = [];
+      weeks.forEach((wk, i) => {
+        if (s.end < wk.wStart || s.start > wk.wEnd) return;
+        segs.push({ i, len: Math.min(s.end, wk.wEnd) - Math.max(s.start, wk.wStart) + 1 });
+      });
+      if (!segs.length) return;
+      let pick = segs[0];
+      if (segs[0].len === 1) {
+        const longer = segs.find(g => g.len >= 2);
+        if (longer) pick = longer;
+      }
+      labelWeek.set(s, pick.i);
+    });
+  }
+
+  let html = "";
+  weeks.forEach(({ week, wStart, wEnd }, wi) => {
     let dayRow = "";
     week.forEach((d, dow) => {
       if (!d) {
@@ -2049,14 +2075,23 @@ function renderCalPane(gridId, mode) {
         if (s.start < wStart) bCls.push("cont");
         if (s.start >= wStart && s.end <= wEnd) bCls.push("start");
         if (s.end <= wEnd) bCls.push("end");
-        const text = (s.start >= wStart && s.start <= wEnd) ? s.label : "";
+        const text = labelWeek.get(s) === wi ? s.label : "";
         barRow += `<div class="${bCls.join(" ")}" style="grid-column:${colStart}/${colEnd};grid-row:${laneIdx + 1};">${text}</div>`;
       });
     }
 
     html += `<div class="cal-row"><div class="cal-row-days">${dayRow}</div>${barRow ? `<div class="cal-bars">${barRow}</div>` : `<div style="height:8px;"></div>`}</div>`;
-  }
+  });
   grid.innerHTML = html;
+  // 390px 아이폰 폭처럼 칸이 좁을 때 라벨 끝이 `…`로 잘리지 않도록, 넘치는 막대만 글자 크기를 살짝 줄여 맞춘다.
+  grid.querySelectorAll(".cbar").forEach(el => {
+    if (!el.textContent || el.scrollWidth <= el.clientWidth) return;
+    let size = parseFloat(getComputedStyle(el).fontSize) || 10;
+    while (el.scrollWidth > el.clientWidth && size > 8) {
+      size -= 0.25;
+      el.style.fontSize = size + "px";
+    }
+  });
 }
 
 function renderCalendar() {
