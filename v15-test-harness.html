@@ -29,7 +29,8 @@ function finish(obj) {
 async function makeFrame(w, dateIso, height) {
   const stage = document.getElementById("stage");
   const f = document.createElement("iframe");
-  f.style.cssText = `width:${w}px;height:${height || 880}px;border:0;background:#fff;`;
+  f.style.cssText = `width:${w}px;height:${height || 5200}px;border:0;background:#fff;`;
+  if ((height || 5200) <= 1000) f.setAttribute("scrolling", "no");
   const wrap = document.createElement("div");
   wrap.style.cssText = `width:${w}px;position:relative;`;
   wrap.appendChild(f);
@@ -124,8 +125,25 @@ async function runLayout(w) {
     calSub: doc.querySelector("[data-meta=calSub]").textContent,
     listSub: doc.querySelector("[data-meta=listSub]").textContent,
     verified: doc.querySelector("[data-meta=verifiedShort]").textContent,
-    monthLabels: Array.from(doc.querySelectorAll("[data-meta=monthLabel]")).map(e => e.textContent)
+    monthLabels: Array.from(doc.querySelectorAll("[data-meta=monthLabel]")).map(e => e.textContent),
+    innerWidth: win.innerWidth
   };
+  // install banner forced visible to measure fit (normally hidden on desktop UA)
+  const bn = doc.getElementById("install-banner");
+  bn.classList.remove("hidden");
+  await sleep(80);
+  const ibt = bn.querySelector(".ib-text");
+  const ibCs = win.getComputedStyle(ibt);
+  R.banner = {
+    text: ibt.textContent, cw: +win.measureContentWidth(ibt).toFixed(2),
+    av: +(ibt.getBoundingClientRect().width - (parseFloat(ibCs.paddingLeft) || 0) - (parseFloat(ibCs.paddingRight) || 0)).toFixed(2),
+    sw: ibt.scrollWidth, c: ibt.clientWidth,
+    install: (() => { const r = bn.querySelector(".ib-install").getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; })(),
+    close: (() => { const r = bn.querySelector(".ib-close").getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; })(),
+    clips: scanClips(win, doc).filter(x => String(x.cls).includes("ib-"))
+  };
+  bn.classList.add("hidden");
+  R.bannerBefore = { install: win.getComputedStyle(bn.querySelector(".ib-install"), "::before").inset || win.getComputedStyle(bn.querySelector(".ib-install"), "::before").top, close: win.getComputedStyle(bn.querySelector(".ib-close"), "::before").top };
   R.cards = [];
   R.cardSizes = {};
   for (const h of Array.from(doc.querySelectorAll(".pool-head"))) {
@@ -217,7 +235,10 @@ async function runLayout(w) {
   nl.focus(); nl.click();
   await sleep(400);
   const nm = doc.getElementById("mg-notice-modal");
-  const nA = { open: !nm.classList.contains("hidden"), title: doc.getElementById("mg-notice-title").textContent, date: doc.getElementById("mg-notice-date").textContent, active: doc.activeElement.id, bodyLen: doc.getElementById("mg-notice-body").textContent.length, role: nm.getAttribute("role"), modal: nm.getAttribute("aria-modal"), clips: scanClips(win, doc) };
+  const nA = { open: !nm.classList.contains("hidden"), title: doc.getElementById("mg-notice-title").textContent, date: doc.getElementById("mg-notice-date").textContent, active: doc.activeElement.id, activeDesc: doc.activeElement.tagName + "#" + doc.activeElement.id + "." + doc.activeElement.className, bodyLen: doc.getElementById("mg-notice-body").textContent.length, role: nm.getAttribute("role"), modal: nm.getAttribute("aria-modal"), clips: scanClips(win, doc) };
+  doc.getElementById("mg-notice-close").focus();
+  doc.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab", bubbles: true, cancelable: true }));
+  nA.tabTrap = doc.activeElement.id;
   doc.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
   await sleep(300);
   nA.closed = nm.classList.contains("hidden");
@@ -267,28 +288,34 @@ async function runShot() {
   const w = Number(Q.get("w") || 390);
   const shot = Q.get("shot") || "pools";
   const dateIso = Q.get("date") || null;
-  const { win, doc } = await makeFrame(w, dateIso, 885);
+  const isModal = /^(notice-|qr)/.test(shot);
+  const { win, doc, wrap } = await makeFrame(w, dateIso, isModal ? 885 : 4200);
   win.localStorage.setItem("mulgil_ignore_stats", "1");
   const tab = (t) => doc.querySelector(".tab-btn[data-tab=" + t + "]").click();
-  if (shot === "boram-open") { doc.querySelector('[data-toggle="boram"]').click(); await sleep(900); }
-  else if (shot === "cheongsa-open") { doc.querySelector('[data-toggle="cheongsa"]').click(); await sleep(900); }
+  let y = 0;
+  if (shot === "boram-open") { const c = doc.getElementById("card-boram"); doc.querySelector('[data-toggle="boram"]').click(); await sleep(600); y = Math.max(0, c.getBoundingClientRect().top - 70); }
+  else if (shot === "cheongsa-open") { const c = doc.getElementById("card-cheongsa"); doc.querySelector('[data-toggle="cheongsa"]').click(); await sleep(600); y = Math.max(0, c.getBoundingClientRect().top - 70); }
   else if (shot === "calendar-apply") { tab("calendar"); await sleep(350); doc.querySelector("[data-cal-mode=apply]").click(); await sleep(200); }
   else if (shot === "calendar-rereg") { tab("calendar"); await sleep(350); doc.querySelector("[data-cal-mode=rereg]").click(); await sleep(350); }
-  else if (shot === "calendar-list") { tab("calendar"); await sleep(400); win.scrollTo(0, doc.getElementById("pool-schedule-card").offsetTop - 8); await sleep(150); }
-  else if (shot === "calendar-closure-list") { tab("calendar"); await sleep(400); win.scrollTo(0, doc.getElementById("closure-group").offsetTop - 250); await sleep(150); }
+  else if (shot === "calendar-list") { tab("calendar"); await sleep(400); y = doc.getElementById("pool-schedule-card").getBoundingClientRect().top - 10; }
+  else if (shot === "calendar-closure-list") { tab("calendar"); await sleep(400); y = doc.getElementById("closure-group").getBoundingClientRect().top - 260; }
   else if (shot === "settings") { tab("settings"); await sleep(400); }
-  else if (shot === "notice-boram-reopen") { doc.querySelector('a.hgs-slide[data-notice="boram-reopen"]').click(); await sleep(400); }
-  else if (shot === "notice-cheongsa-power") { doc.querySelector('a.hgs-slide[data-notice="cheongsa-power"]').click(); await sleep(400); }
-  else if (shot === "notice-nonprofit") { doc.querySelector('a.hgs-slide[data-notice="nonprofit"]').click(); await sleep(400); }
-  else if (shot === "qr") { tab("settings"); await sleep(350); doc.getElementById("share-qr-btn").click(); await sleep(500); }
+  else if (shot === "settings-share") { tab("settings"); await sleep(400); y = doc.getElementById("feedback-card").getBoundingClientRect().top - 40; }
+  else if (shot === "notice-boram-reopen") { doc.querySelector('a.hgs-slide[data-notice="boram-reopen"]').click(); await sleep(450); }
+  else if (shot === "notice-cheongsa-power") { doc.querySelector('a.hgs-slide[data-notice="cheongsa-power"]').click(); await sleep(450); }
+  else if (shot === "notice-nonprofit") { doc.querySelector('a.hgs-slide[data-notice="nonprofit"]').click(); await sleep(450); }
+  else if (shot === "qr") { tab("settings"); await sleep(350); doc.getElementById("share-qr-btn").click(); await sleep(550); }
   else if (shot.startsWith("ticker-")) {
     const idx = Number(shot.split("-")[1] || 0);
     await sleep(200);
     doc.getElementById("hgs-strip").__show(idx, 1);
     await sleep(650);
   }
-  else if (shot === "pools-375-top") { /* default */ }
-  document.getElementById("stage").scrollIntoView();
+  if (!isModal) {
+    wrap.style.height = "885px";
+    wrap.style.overflow = "hidden";
+    wrap.scrollTop = Math.max(0, y);
+  }
   window.__READY = true;
   document.getElementById("out").textContent = "READY";
   document.title = "READY";

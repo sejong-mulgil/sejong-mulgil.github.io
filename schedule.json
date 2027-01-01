@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2027-01-02T00:06:00+09:00",
+  "updatedAt": "2027-01-02T00:25:00+09:00",
   "verifiedDate": "2027-01-01",
   "targetMonth": "2027년 2월 강습",
   "calendarMonth": "2027-01",
@@ -16,7 +16,7 @@
   "closures": [
     {"date": "2027-01-01", "pool": "cheongsa", "label": "신정 휴관"},
     {"date": "2027-01-03", "pool": "boram", "label": "정기휴관"},
-    {"date": "2027-01-10", "pool": "cheongsa", "label": "정기휴관", "note": "재등록 시작일"},
+    {"date": "2027-01-10", "pool": "cheongsa", "label": "정기휴관", "note": "재등록 첫날"},
     {"date": "2027-01-24", "pool": "cheongsa", "label": "정기휴관"}
   ],
   "notices": [
