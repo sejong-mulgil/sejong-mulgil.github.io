@@ -45,8 +45,15 @@ async function makeFrame(w, height, frameH) {
   try { win.localStorage.setItem("mulgil_ignore_stats", "1"); } catch (e) {}
   await sleep(900);
   try { await doc.fonts.ready; } catch (e) {}
-  await sleep(500);
+  await sleep(2200);
   return { f, win, doc, wrap };
+}
+
+function readyMark() {
+  const out = document.getElementById("out");
+  out.style.cssText = "display:block;position:absolute;top:890px;left:0;font-size:9px;padding:2px 4px;";
+  out.textContent = "READY";
+  window.__READY = true; document.title = "READY";
 }
 
 function dotInfo(win, el) {
@@ -111,14 +118,14 @@ async function runShot() {
   const pool = Q.get("pool") || "hansol";
   const { f, win, doc, wrap } = await makeFrame(w, 885, 885);
   const head = doc.querySelector('[data-toggle="' + pool + '"]');
-  head.click();
-  await sleep(650);
+  if (head.getAttribute("aria-expanded") !== "true") head.click();
+  await sleep(1200);
   const card = doc.getElementById("card-" + pool);
   if (shot === "hansol-open" || shot === "open") {
     const cardTopAbs = card.getBoundingClientRect().top + win.scrollY;
     win.scrollTo(0, Math.max(0, cardTopAbs - 84));
-    await sleep(500);
-    window.__READY = true; document.title = "READY"; return;
+    await sleep(400);
+    readyMark(); return;
   }
   if (shot === "crop") {
     const rows = card.querySelectorAll(".step-row.pending");
@@ -130,9 +137,9 @@ async function runShot() {
     f.style.transform = "scale(" + scale + ")";
     f.style.transformOrigin = "0 0";
     wrap.style.overflow = "visible";
-    window.__READY = true; document.title = "READY"; return;
+    readyMark(); return;
   }
-  window.__READY = true; document.title = "READY";
+  readyMark();
 }
 
 (async () => {
