@@ -29,13 +29,13 @@ function finish(obj) {
   document.title = "DONE";
 }
 
-async function makeFrame(w, height) {
+async function makeFrame(w, height, frameH) {
   const stage = document.getElementById("stage");
   const wrap = document.createElement("div");
   wrap.className = "wrap";
   wrap.style.cssText = "width:" + w + "px;height:" + height + "px;";
   const f = document.createElement("iframe");
-  f.style.cssText = "width:" + w + "px;height:4200px;border:0;background:#fff;";
+  f.style.cssText = "width:" + w + "px;height:" + (frameH || 4200) + "px;border:0;background:#fff;";
   wrap.appendChild(f);
   stage.appendChild(wrap);
   const loaded = new Promise(r => f.addEventListener("load", r, { once: true }));
@@ -109,30 +109,27 @@ async function runShot() {
   const w = Number(Q.get("w") || 390);
   const shot = Q.get("shot") || "hansol-open";
   const pool = Q.get("pool") || "hansol";
-  const { f, win, doc, wrap } = await makeFrame(w, 885);
+  const { f, win, doc, wrap } = await makeFrame(w, 885, 885);
   const head = doc.querySelector('[data-toggle="' + pool + '"]');
   head.click();
   await sleep(650);
   const card = doc.getElementById("card-" + pool);
-  const de = doc.documentElement;
   if (shot === "hansol-open" || shot === "open") {
-    const y = Math.max(0, card.getBoundingClientRect().top + win.scrollY - 78);
-    wrap.scrollTop = y;
+    const cardTopAbs = card.getBoundingClientRect().top + win.scrollY;
+    win.scrollTo(0, Math.max(0, cardTopAbs - 84));
+    await sleep(500);
     window.__READY = true; document.title = "READY"; return;
   }
   if (shot === "crop") {
     const rows = card.querySelectorAll(".step-row.pending");
-    const first = rows[0], last = rows[rows.length - 1];
-    const top = first.getBoundingClientRect().top + win.scrollY;
-    const bottom = last.getBoundingClientRect().bottom + win.scrollY;
+    const first = rows[0];
+    const firstTopAbs = first.getBoundingClientRect().top + win.scrollY;
+    win.scrollTo(0, Math.max(0, firstTopAbs - 16));
+    await sleep(400);
     const scale = 4;
     f.style.transform = "scale(" + scale + ")";
     f.style.transformOrigin = "0 0";
-    const pad = 14;
-    wrap.style.height = Math.ceil((bottom - top + pad * 2) * scale) + "px";
-    wrap.style.width = (w * scale) + "px";
-    wrap.scrollTop = 0;
-    f.style.marginTop = (-(top - pad) * scale) + "px";
+    wrap.style.overflow = "visible";
     window.__READY = true; document.title = "READY"; return;
   }
   window.__READY = true; document.title = "READY";
